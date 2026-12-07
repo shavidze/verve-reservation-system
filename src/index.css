@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Cream backgrounds */
+  --color-cream-50: #faf5f0;
+  --color-cream-100: #f5ede4;
+  --color-cream-200: #ebe0d3;
+  --color-cream-300: #ddd0bf;
+
+  /* Primary - warm brown */
+  --color-primary-50: #faf7f5;
+  --color-primary-100: #f0e8e2;
+  --color-primary-200: #e1d1c5;
+  --color-primary-300: #c9ad9a;
+  --color-primary-400: #ab8a74;
+  --color-primary-500: #8b6f5c;
+  --color-primary-600: #7a5f4d;
+  --color-primary-700: #6b5040;
+  --color-primary-800: #5a4236;
+  --color-primary-900: #4a362d;
+  --color-primary-950: #2d1f1a;
+
+  /* Accent - rose gold */
+  --color-accent-50: #fdf2f4;
+  --color-accent-100: #fbe5e8;
+  --color-accent-200: #f7ccd1;
+  --color-accent-300: #f0a8af;
+  --color-accent-400: #e48b91;
+  --color-accent-500: #c97a7e;
+  --color-accent-600: #b5666a;
+  --color-accent-700: #9a5356;
+  --color-accent-800: #804549;
+  --color-accent-900: #6c3b3e;
+
+  /* Font */
+  --font-sans: 'Noto Sans Georgian', sans-serif;
+}
+
+body {
+  background: var(--color-cream-50);
+  color: #1f2937;
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-cream-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-primary-300);
+  border-radius: 3px;
+}
+
+/* ============================================
+   react-day-picker: Verve theme overrides
+   Base styles imported via style.css in component
+   ============================================ */
+
+.rdp-verve {
+  /* Responsive cell sizes */
+  --rdp-accent-color: var(--color-primary-500);
+  --rdp-accent-background-color: var(--color-primary-50);
+  --rdp-today-color: var(--color-accent-700);
+  --rdp-day-height: 40px;
+  --rdp-day-width: 40px;
+  --rdp-day_button-height: 38px;
+  --rdp-day_button-width: 38px;
+  --rdp-day_button-border-radius: 0.5rem;
+  --rdp-day_button-border: 2px solid transparent;
+  --rdp-outside-opacity: 0.4;
+  --rdp-nav-height: 2.5rem;
+  padding: 0.5rem;
+}
+
+/* Small phones */
+@media (max-width: 374px) {
+  .rdp-verve {
+    --rdp-day-height: 34px;
+    --rdp-day-width: 34px;
+    --rdp-day_button-height: 32px;
+    --rdp-day_button-width: 32px;
+  }
+}
+
+/* Tablet */
+@media (min-width: 640px) {
+  .rdp-verve {
+    --rdp-day-height: 42px;
+    --rdp-day-width: 42px;
+    --rdp-day_button-height: 40px;
+    --rdp-day_button-width: 40px;
+    padding: 0.75rem;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .rdp-verve {
+    --rdp-day-height: 44px;
+    --rdp-day-width: 44px;
+    --rdp-day_button-height: 42px;
+    --rdp-day_button-width: 42px;
+  }
+}
+
+/* Day button hover */
+.rdp-verve .rdp-day_button:hover {
+  background-color: var(--color-cream-200);
+}
+
+/* Today */
+.rdp-verve .rdp-today:not(.rdp-outside) {
+  color: var(--color-accent-700);
+}
+
+.rdp-verve .rdp-today .rdp-day_button {
+  background-color: var(--color-accent-100);
+  font-weight: 600;
+}
+
+/* Selected */
+.rdp-verve .rdp-selected .rdp-day_button {
+  background-color: var(--color-primary-500);
+  color: white;
+  font-weight: 600;
+  border-color: var(--color-primary-500);
+}
+
+.rdp-verve .rdp-selected .rdp-day_button:hover {
+  background-color: var(--color-primary-600);
+}
+
+/* Override the default font-size: large on selected */
+.rdp-verve .rdp-selected {
+  font-size: inherit;
+}
+
+/* Weekday header */
+.rdp-verve .rdp-weekday {
+  color: var(--color-primary-400);
+  font-weight: 500;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  opacity: 1;
+}
+
+/* Month caption */
+.rdp-verve .rdp-month_caption {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-primary-800);
+}
+
+/* Nav buttons */
+.rdp-verve .rdp-button_previous,
+.rdp-verve .rdp-button_next {
+  border-radius: 0.5rem;
+  transition: background-color 0.15s;
+}
+
+.rdp-verve .rdp-button_previous:hover,
+.rdp-verve .rdp-button_next:hover {
+  background-color: var(--color-cream-200);
+}
+
+/* Chevron icon fills */
+.rdp-verve .rdp-chevron {
+  fill: var(--color-primary-600);
+}
+
+/* Dropdown caption label (the visible text + chevron) */
+.rdp-verve .rdp-caption_label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-primary-800);
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--color-cream-200);
+  border-radius: 0.5rem;
+  transition: border-color 0.15s;
+  cursor: pointer;
+}
+
+.rdp-verve .rdp-caption_label:hover {
+  border-color: var(--color-primary-300);
+}
+
+/* Dropdown gap */
+.rdp-verve .rdp-dropdowns {
+  gap: 0.35rem;
+}
+
+/* Day cell — position relative for dot indicator */
+.rdp-verve .rdp-day {
+  position: relative;
+}
+
+/* ==================
+   Appointment dot indicator
+   ================== */
+
+.rdp-day--booked::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--color-primary-400);
+  pointer-events: none;
+}
+
+@media (max-width: 374px) {
+  .rdp-day--booked::after {
+    width: 4px;
+    height: 4px;
+    bottom: 1px;
+  }
+}
+
+.rdp-verve .rdp-selected.rdp-day--booked::after {
+  background-color: white;
+}
+
+/* Outside days with booked dots should be faded */
+.rdp-verve .rdp-outside.rdp-day--booked::after {
+  opacity: 0.4;
+}
