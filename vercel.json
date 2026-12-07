@@ -1,6 +1,5 @@
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://tline-api-h5f6djc9hhb0cqb3.polandcentral-01.azurewebsites.net/api/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
