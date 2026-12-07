@@ -1,12 +1,13 @@
 import { Wifi, WifiOff } from 'lucide-react';
 import { useTenant } from '~/components/tenant/TenantProvider';
 import { useOnlineStatus } from '~/lib/hooks/useOnlineStatus';
+import { MODULES } from '~/lib/tenant';
 import { cn } from '~/lib/utils';
 import { NotificationBell } from './NotificationBell';
 
 export function Header() {
   const isOnline = useOnlineStatus();
-  const { tenant } = useTenant();
+  const { tenant, hasModule } = useTenant();
 
   return (
     <header className="h-14 bg-white border-b border-cream-200 flex items-center justify-between px-4 md:px-6 sticky top-0 z-30">
@@ -17,7 +18,7 @@ export function Header() {
       <div className="hidden md:block" />
 
       <div className="flex items-center gap-3">
-        <NotificationBell />
+        {hasModule(MODULES.recall) && <NotificationBell />}
         <div
           className={cn(
             'flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium',
