@@ -7,14 +7,10 @@ import { Button } from '~/components/ui/Button';
 import { Calendar } from '~/components/ui/Calendar';
 import { ka } from '~/i18n/ka';
 import { api } from '~/lib/api';
+import { localize } from '~/lib/terminology';
 import type { Appointment, Client, DiscountReport, Service, Specialist } from '~/lib/types';
 import { cn } from '~/lib/utils';
-import {
-  formatDateGe,
-  formatTimeGe,
-  parseAsUtc,
-  toInputDateValue,
-} from '~/lib/utils/date';
+import { formatDateGe, formatTimeGe, parseAsUtc, toInputDateValue } from '~/lib/utils/date';
 import { formatPhoneDisplay } from '~/lib/utils/phone';
 
 type AppointmentRow = Appointment & {
@@ -190,10 +186,10 @@ export function ReportsPage() {
       'სახელი',
       'გვარი',
       'ტელეფონი',
-      'სპეციალისტი',
+      localize('სპეციალისტი'),
       'სტატუსი',
       'პროცედურა',
-      'სერვისის აღწერა',
+      localize('სერვისის აღწერა'),
       'რეალური ფასი (₾)',
       'ფასდაკლება (₾)',
       'ფასდაკლება (%)',
@@ -252,10 +248,7 @@ export function ReportsPage() {
       dateFrom && dateTo && toInputDateValue(dateFrom) === toInputDateValue(dateTo)
         ? toInputDateValue(dateFrom)
         : `${dateFrom ? toInputDateValue(dateFrom) : ''}_${dateTo ? toInputDateValue(dateTo) : ''}`;
-    const stamp = new Date()
-      .toISOString()
-      .replace(/[:T]/g, '-')
-      .replace(/\..+$/, '');
+    const stamp = new Date().toISOString().replace(/[:T]/g, '-').replace(/\..+$/, '');
     a.href = url;
     a.download = `report_${range || 'all'}_${stamp}.csv`;
     document.body.appendChild(a);
@@ -409,7 +402,7 @@ export function ReportsPage() {
             onChange={(e) => setSpecialistFilter(e.target.value)}
             className="px-3 py-2 rounded-lg border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-300"
           >
-            <option value="">ყველა სპეციალისტი</option>
+            <option value="">{localize('ყველა სპეციალისტი')}</option>
             {specialists.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -417,12 +410,7 @@ export function ReportsPage() {
             ))}
           </select>
 
-          <Button
-            variant="outline"
-            onClick={fetchData}
-            isLoading={loading}
-            className="ml-auto"
-          >
+          <Button variant="outline" onClick={fetchData} isLoading={loading} className="ml-auto">
             განახლება
           </Button>
         </div>
@@ -458,7 +446,11 @@ export function ReportsPage() {
             <Tag size={18} className="text-primary-500" />
             <h2 className="text-base font-semibold text-gray-900">{ka.discount.title}</h2>
             <span className="text-sm text-gray-400">
-              ({ka.discount.totalDiscounts}: <span className="font-semibold text-primary-700 tabular-nums">{discountReport.totalDiscountAmount} ₾</span>)
+              ({ka.discount.totalDiscounts}:{' '}
+              <span className="font-semibold text-primary-700 tabular-nums">
+                {discountReport.totalDiscountAmount} ₾
+              </span>
+              )
             </span>
           </div>
 
@@ -466,22 +458,28 @@ export function ReportsPage() {
             {/* Code-based */}
             <div className="rounded-lg border border-cream-200 bg-cream-50/50 p-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-gray-500 uppercase tracking-wide">{ka.discount.sourceCode}</span>
+                <span className="text-xs text-gray-500 uppercase tracking-wide">
+                  {ka.discount.sourceCode}
+                </span>
                 <span className="text-xs text-gray-400">{discountReport.codeBasedCount} ცალი</span>
               </div>
               <p className="mt-1 text-xl font-bold text-gray-900 tabular-nums">
-                {discountReport.codeBasedAmount} <span className="text-base font-medium text-gray-500">₾</span>
+                {discountReport.codeBasedAmount}{' '}
+                <span className="text-base font-medium text-gray-500">₾</span>
               </p>
             </div>
 
             {/* Manual */}
             <div className="rounded-lg border border-cream-200 bg-cream-50/50 p-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-gray-500 uppercase tracking-wide">{ka.discount.sourceManual}</span>
+                <span className="text-xs text-gray-500 uppercase tracking-wide">
+                  {ka.discount.sourceManual}
+                </span>
                 <span className="text-xs text-gray-400">{discountReport.manualCount} ცალი</span>
               </div>
               <p className="mt-1 text-xl font-bold text-gray-900 tabular-nums">
-                {discountReport.manualAmount} <span className="text-base font-medium text-gray-500">₾</span>
+                {discountReport.manualAmount}{' '}
+                <span className="text-base font-medium text-gray-500">₾</span>
               </p>
             </div>
           </div>
@@ -491,9 +489,10 @@ export function ReportsPage() {
               <p className="text-xs font-medium text-gray-500 mb-2">{ka.discount.byReason}</p>
               <ul className="space-y-1.5">
                 {discountReport.byReason.map((r, idx) => {
-                  const pct = discountReport.manualAmount > 0
-                    ? Math.round((r.totalAmount / discountReport.manualAmount) * 100)
-                    : 0;
+                  const pct =
+                    discountReport.manualAmount > 0
+                      ? Math.round((r.totalAmount / discountReport.manualAmount) * 100)
+                      : 0;
                   return (
                     <li key={`${r.reason ?? 'none'}-${idx}`} className="text-sm">
                       <div className="flex items-center justify-between gap-3">
@@ -534,7 +533,7 @@ export function ReportsPage() {
                 <th className="text-left px-4 py-3 font-medium">დრო</th>
                 <th className="text-left px-4 py-3 font-medium">სახელი/გვარი</th>
                 <th className="text-left px-4 py-3 font-medium">ტელეფონი</th>
-                <th className="text-left px-4 py-3 font-medium">სპეციალისტი</th>
+                <th className="text-left px-4 py-3 font-medium">{localize('სპეციალისტი')}</th>
                 <th className="text-left px-4 py-3 font-medium">სტატუსი</th>
                 <th className="text-left px-4 py-3 font-medium">პროცედურა</th>
                 <th className="text-right px-4 py-3 font-medium">რეალური ფასი</th>
@@ -582,9 +581,7 @@ export function ReportsPage() {
                       {hasDiscount ? (
                         <span className="text-red-600">
                           −{r.discountAmount} ₾
-                          <span className="ml-1 text-xs text-gray-400">
-                            ({r.discountPercent}%)
-                          </span>
+                          <span className="ml-1 text-xs text-gray-400">({r.discountPercent}%)</span>
                         </span>
                       ) : (
                         <span className="text-gray-300">—</span>

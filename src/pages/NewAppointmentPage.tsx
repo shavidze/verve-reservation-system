@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BookingTimeline } from '~/components/calendar/BookingTimeline';
 import { WeekStrip } from '~/components/calendar/WeekStrip';
 import { SpecialistPicker } from '~/components/specialists/SpecialistPicker';
+import { useTenant } from '~/components/tenant/TenantProvider';
 import { Button } from '~/components/ui/Button';
 import { DiscountPicker } from '~/components/ui/DiscountPicker';
 import { Input } from '~/components/ui/Input';
@@ -16,6 +17,7 @@ import { ka } from '~/i18n/ka';
 import { api } from '~/lib/api';
 import { useDebounce } from '~/lib/hooks/useDebounce';
 import { useSettings } from '~/lib/hooks/useSettings';
+import { MODULES } from '~/lib/tenant';
 import type { Gender, Product, Service, Specialist } from '~/lib/types';
 
 type GenderFilter = 'all' | Gender;
@@ -40,6 +42,7 @@ interface ServiceWithProducts {
   products: ProductSelection[];
 }
 
+import { localize } from '~/lib/terminology';
 import { cn } from '~/lib/utils';
 import {
   formatDateGe,
@@ -61,6 +64,8 @@ const steps: { key: BookingStep; label: string }[] = [
 
 export function NewAppointmentPage() {
   const navigate = useNavigate();
+  const { hasModule } = useTenant();
+  const productsEnabled = hasModule(MODULES.products);
   const [searchParams] = useSearchParams();
   const settings = useSettings();
 
@@ -87,9 +92,13 @@ export function NewAppointmentPage() {
   const [submitting, setSubmitting] = useState(false);
   const [busySlots, setBusySlots] = useState<BusySlot[]>([]);
   const [discountCode, setDiscountCode] = useState('');
-  const [discountResult, setDiscountResult] = useState<import('~/lib/types').ValidateDiscountResponse | null>(null);
+  const [discountResult, setDiscountResult] = useState<
+    import('~/lib/types').ValidateDiscountResponse | null
+  >(null);
   const [discountLoading, setDiscountLoading] = useState(false);
-  const [discountPicker, setDiscountPicker] = useState<import('~/components/ui/DiscountPicker').DiscountPickerValue>({ mode: 'none' });
+  const [discountPicker, setDiscountPicker] = useState<
+    import('~/components/ui/DiscountPicker').DiscountPickerValue
+  >({ mode: 'none' });
 
   const debouncedPhone = useDebounce(phone, 500);
 
@@ -170,13 +179,14 @@ export function NewAppointmentPage() {
 
   // Load products
   useEffect(() => {
+    if (!productsEnabled) return;
     api.products
       .list()
       .then((data) => {
         if (Array.isArray(data)) setProducts(data.filter((p: Product) => p.isActive));
       })
       .catch((err) => console.error(err));
-  }, []);
+  }, [productsEnabled]);
 
   const canProceedFromPhone = client || (isNewClient && newClient.firstName && newClient.lastName);
 
@@ -351,7 +361,8 @@ export function NewAppointmentPage() {
               ? s.products.map((p) => ({ productId: p.productId, quantity: p.quantity }))
               : undefined,
         })),
-        discountCode: discountPicker.mode === 'code' ? (discountPicker.codeResult?.code ?? null) : null,
+        discountCode:
+          discountPicker.mode === 'code' ? (discountPicker.codeResult?.code ?? null) : null,
         manualDiscount: discountPicker.mode === 'manual' ? (discountPicker.manual ?? null) : null,
       });
 
@@ -548,7 +559,7 @@ export function NewAppointmentPage() {
               if (visible.length === 0) {
                 return (
                   <p className="text-sm text-gray-400 text-center py-4">
-                    ამ ფილტრით სერვისები არ მოიძებნა
+                    {localize('ამ ფილტრით სერვისები არ მოიძებნა')}
                   </p>
                 );
               }
@@ -950,9 +961,10 @@ export function NewAppointmentPage() {
                   discAmount = dp.codeResult.discountAmount;
                   discLabel = `🏷 ${dp.codeResult.code} (${dp.codeResult.type === 'Percentage' ? `${dp.codeResult.value}%` : `${dp.codeResult.value}₾`})`;
                 } else if (dp.mode === 'manual' && dp.manual && dp.manual.value > 0) {
-                  discAmount = dp.manual.type === 'Percentage'
-                    ? Math.round((totalPrice * dp.manual.value) / 100 * 100) / 100
-                    : Math.min(dp.manual.value, totalPrice);
+                  discAmount =
+                    dp.manual.type === 'Percentage'
+                      ? Math.round(((totalPrice * dp.manual.value) / 100) * 100) / 100
+                      : Math.min(dp.manual.value, totalPrice);
                   discLabel = `🏷 ${ka.discount.manualDiscount}: ${dp.manual.type === 'Percentage' ? `${dp.manual.value}%` : `${dp.manual.value}₾`}${dp.manual.reason ? ` (${dp.manual.reason})` : ''}`;
                 }
                 const finalPrice = Math.max(0, totalPrice - discAmount);
@@ -982,7 +994,9 @@ export function NewAppointmentPage() {
                     {discAmount > 0 && discLabel && (
                       <div className="flex items-center justify-between text-xs bg-green-50 border border-green-200 rounded-lg px-3 py-2">
                         <span className="text-green-700 font-medium">{discLabel}</span>
-                        <span className="text-green-700 font-semibold">-{discAmount} {ka.common.gel}</span>
+                        <span className="text-green-700 font-semibold">
+                          -{discAmount} {ka.common.gel}
+                        </span>
                       </div>
                     )}
                   </>

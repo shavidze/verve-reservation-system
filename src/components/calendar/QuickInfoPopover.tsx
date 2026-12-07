@@ -16,6 +16,7 @@ import { ConfirmDialog } from '~/components/ui/ConfirmDialog';
 import { Popover } from '~/components/ui/Popover';
 import { ka } from '~/i18n/ka';
 import { useAppointmentActions } from '~/lib/hooks/useAppointmentActions';
+import { localize } from '~/lib/terminology';
 import { cn } from '~/lib/utils';
 import { formatTimeGe } from '~/lib/utils/date';
 import { serviceLabel } from '~/lib/utils/serviceLabel';
@@ -103,7 +104,7 @@ export function QuickInfoPopover({
 
   const fullName =
     `${appointment.client.firstName ?? ''} ${appointment.client.lastName ?? ''}`.trim() ||
-    'უცნობი კლიენტი';
+    localize('უცნობი კლიენტი');
 
   return (
     <>
@@ -178,9 +179,7 @@ export function QuickInfoPopover({
                   <div className="flex items-baseline gap-2 tabular-nums">
                     <span className="text-primary-700 font-semibold">{formatLari(net)}</span>
                     <span className="text-gray-400 line-through text-xs">{formatLari(gross)}</span>
-                    <span className="text-[11px] text-gray-500">
-                      (−{formatLari(discount)})
-                    </span>
+                    <span className="text-[11px] text-gray-500">(−{formatLari(discount)})</span>
                   </div>
                 ) : (
                   <p className="text-gray-800 font-medium tabular-nums">{formatLari(gross)}</p>

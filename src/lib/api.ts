@@ -719,10 +719,10 @@ export const api = {
       >(`/api/payments/unpaid${qs ? `?${qs}` : ''}`);
     },
 
-    async markPaid(appointmentId: number, paymentMethod: 'Cash' | 'Card') {
+    async markPaid(appointmentId: number, paymentMethod: 'Cash' | 'Card', amount?: number) {
       await fetchBackend('/api/payments/mark', {
         method: 'POST',
-        body: JSON.stringify({ appointmentId, paymentMethod }),
+        body: JSON.stringify({ appointmentId, paymentMethod, amount }),
       });
     },
 

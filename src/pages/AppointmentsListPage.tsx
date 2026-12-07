@@ -21,6 +21,7 @@ import { ConfirmDialog } from '~/components/ui/ConfirmDialog';
 import { Modal } from '~/components/ui/Modal';
 import { ka } from '~/i18n/ka';
 import { api } from '~/lib/api';
+import { localize } from '~/lib/terminology';
 import type { Appointment, Client, Service, Specialist } from '~/lib/types';
 import { cn } from '~/lib/utils';
 import { formatDateGe, formatTimeGe, toInputDateValue } from '~/lib/utils/date';
@@ -65,8 +66,8 @@ export function AppointmentsListPage() {
   const [startDate, setStartDate] = useState(() => searchParams.get('startDate') ?? '');
   const [endDate, setEndDate] = useState(() => searchParams.get('endDate') ?? '');
   // Sort: "თარიღი" column (StartTime). Default desc (newest scheduled first).
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>(
-    () => (searchParams.get('sortDir') === 'asc' ? 'asc' : 'desc'),
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>(() =>
+    searchParams.get('sortDir') === 'asc' ? 'asc' : 'desc',
   );
 
   const [page, setPage] = useState(() => {
@@ -264,7 +265,9 @@ export function AppointmentsListPage() {
       <div className="bg-white rounded-xl border border-cream-200 p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <label className="block">
-            <span className="block text-xs font-medium text-gray-500 mb-1">სპეციალისტი</span>
+            <span className="block text-xs font-medium text-gray-500 mb-1">
+              {localize('სპეციალისტი')}
+            </span>
             <select
               value={specialistFilter}
               onChange={(e) => setSpecialistFilter(e.target.value)}
@@ -379,9 +382,9 @@ export function AppointmentsListPage() {
                     </button>
                   </th>
                   <th className="text-left px-4 py-3">დრო</th>
-                  <th className="text-left px-4 py-3">კლიენტი</th>
-                  <th className="text-left px-4 py-3">სერვისი</th>
-                  <th className="text-left px-4 py-3">სპეციალისტი</th>
+                  <th className="text-left px-4 py-3">{localize('კლიენტი')}</th>
+                  <th className="text-left px-4 py-3">{localize('სერვისი')}</th>
+                  <th className="text-left px-4 py-3">{localize('სპეციალისტი')}</th>
                   <th className="text-left px-4 py-3">სტატუსი</th>
                   <th className="text-right px-4 py-3 w-32">მოქმედებები</th>
                 </tr>
@@ -450,7 +453,9 @@ export function AppointmentsListPage() {
                         <div className="flex items-center justify-end gap-1">
                           <button
                             type="button"
-                            onClick={() => navigate(`/appointments/${apt.id}`, { state: { from: fromHref } })}
+                            onClick={() =>
+                              navigate(`/appointments/${apt.id}`, { state: { from: fromHref } })
+                            }
                             className="p-1.5 rounded-lg hover:bg-cream-100 text-gray-400 hover:text-gray-600"
                             title="ნახვა"
                           >
@@ -460,7 +465,9 @@ export function AppointmentsListPage() {
                             <>
                               <button
                                 type="button"
-                                onClick={() => navigate(`/appointments/${apt.id}`, { state: { from: fromHref } })}
+                                onClick={() =>
+                                  navigate(`/appointments/${apt.id}`, { state: { from: fromHref } })
+                                }
                                 className="p-1.5 rounded-lg hover:bg-cream-100 text-gray-400 hover:text-primary-600"
                                 title={ka.common.edit}
                               >
@@ -522,7 +529,7 @@ export function AppointmentsListPage() {
         isOpen={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
-        title={`წაიშალოს ${deleteTarget?.client.firstName ?? ''} ${deleteTarget?.client.lastName ?? ''}-ის ჯავშანი?`}
+        title={`წაიშალოს ჯავშანი: ${`${deleteTarget?.client.firstName ?? ''} ${deleteTarget?.client.lastName ?? ''}`.trim()}?`}
         description={ka.confirmDialog.deleteWarning}
         variant="danger"
         isLoading={deleting}

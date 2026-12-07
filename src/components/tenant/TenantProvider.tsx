@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { fetchBackend } from '~/lib/api-client';
 import type { ModuleKey, TenantInfo, TermKey } from '~/lib/tenant';
+import { applyIndustryTerms } from '~/lib/terminology';
 
 interface TenantContextValue {
   tenant: TenantInfo;
@@ -27,6 +28,7 @@ export function TenantProvider({ children }: TenantProviderProps) {
   useEffect(() => {
     fetchBackend<TenantInfo>('/api/tenant')
       .then((data) => {
+        applyIndustryTerms(data.industry);
         setTenant(data);
         document.title = data.name;
         localStorage.setItem(TENANT_CACHE_KEY, JSON.stringify(data));
@@ -36,6 +38,7 @@ export function TenantProvider({ children }: TenantProviderProps) {
         const cached = localStorage.getItem(TENANT_CACHE_KEY);
         if (cached) {
           const data = JSON.parse(cached) as TenantInfo;
+          applyIndustryTerms(data.industry);
           setTenant(data);
           document.title = data.name;
           return;

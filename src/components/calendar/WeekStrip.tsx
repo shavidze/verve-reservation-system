@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { localize } from '~/lib/terminology';
 import { cn } from '~/lib/utils';
 import { getWeekDays, toInputDateValue } from '~/lib/utils/date';
 
@@ -35,7 +36,10 @@ export function WeekStrip({
   className,
   allowedDates,
 }: WeekStripProps) {
-  const allowedSet = useMemo(() => (allowedDates ? new Set(allowedDates) : null), [allowedDates]);
+  const allowedSet = useMemo(
+    () => (allowedDates && allowedDates.length > 0 ? new Set(allowedDates) : null),
+    [allowedDates],
+  );
   const [anchor, setAnchor] = useState(() => new Date(`${selectedDate}T00:00:00`));
 
   const days = useMemo(() => getWeekDays(anchor), [anchor]);
@@ -98,7 +102,7 @@ export function WeekStrip({
               type="button"
               onClick={() => !isDisabled && onDateChange(dateStr)}
               disabled={isDisabled}
-              title={isDayOff ? 'სპეციალისტი ამ დღეს არ მუშაობს' : undefined}
+              title={isDayOff ? localize('სპეციალისტი ამ დღეს არ მუშაობს') : undefined}
               className={cn(
                 'flex flex-col items-center justify-center py-2 rounded-md transition-colors',
                 isPast && 'text-gray-300 cursor-not-allowed',
