@@ -1,5 +1,5 @@
-import path from 'path';
 import react from '@vitejs/plugin-react';
+import path from 'path';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -9,9 +9,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Verve - ჯავშნის სისტემა',
-        short_name: 'Verve',
-        description: 'ესთეტიკური ცენტრის ჯავშნის სისტემა',
+        name: 'Javshani - ჯავშნის სისტემა',
+        short_name: 'Javshani',
+        description: 'ჯავშნის სისტემა',
         theme_color: '#8b6f5c',
         background_color: '#faf8f5',
         display: 'standalone',

@@ -8,6 +8,8 @@ interface TenantContextValue {
   term: (key: TermKey, fallback: string) => string;
 }
 
+const TENANT_CACHE_KEY = 'javshani.tenant';
+
 const TenantContext = createContext<TenantContextValue | null>(null);
 
 interface TenantProviderProps {
@@ -27,8 +29,19 @@ export function TenantProvider({ children }: TenantProviderProps) {
       .then((data) => {
         setTenant(data);
         document.title = data.name;
+        localStorage.setItem(TENANT_CACHE_KEY, JSON.stringify(data));
       })
-      .catch(() => setError('ორგანიზაცია ვერ მოიძებნა'));
+      .catch(() => {
+        // Offline: open the app with the last known tenant instead of an error screen.
+        const cached = localStorage.getItem(TENANT_CACHE_KEY);
+        if (cached) {
+          const data = JSON.parse(cached) as TenantInfo;
+          setTenant(data);
+          document.title = data.name;
+          return;
+        }
+        setError('ორგანიზაცია ვერ მოიძებნა');
+      });
   }, []);
 
   const hasModule = useCallback(

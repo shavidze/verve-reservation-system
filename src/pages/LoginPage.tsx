@@ -2,6 +2,7 @@ import { Eye, EyeOff, Lock, User } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '~/components/auth/AuthProvider';
+import { TenantLogo } from '~/components/tenant/TenantLogo';
 import { api } from '~/lib/api';
 
 export function LoginPage() {
@@ -23,9 +24,7 @@ export function LoginPage() {
       await refresh();
       navigate('/');
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'კავშირის შეცდომა',
-      );
+      setError(err instanceof Error ? err.message : 'კავშირის შეცდომა');
     } finally {
       setLoading(false);
     }
@@ -35,7 +34,7 @@ export function LoginPage() {
     <div className="min-h-screen bg-cream-50 flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <img src="/verve-logo.png" alt="Verve" className="h-12 w-auto mx-auto" />
+          <TenantLogo className="h-16" />
           <p className="text-sm text-primary-400 mt-2">ჯავშნის სისტემა</p>
         </div>
 
@@ -44,12 +43,11 @@ export function LoginPage() {
           className="bg-white rounded-2xl border border-cream-200 p-6 space-y-4 shadow-sm"
         >
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              მომხმარებელი
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">მომხმარებელი</label>
             <div className="relative">
               <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
+                id="login-username"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -62,12 +60,11 @@ export function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              პაროლი
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">პაროლი</label>
             <div className="relative">
               <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
+                id="login-password"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -91,9 +88,7 @@ export function LoginPage() {
             </div>
           </div>
 
-          {error && (
-            <p className="text-sm text-red-500 bg-red-50 px-3 py-2 rounded-lg">{error}</p>
-          )}
+          {error && <p className="text-sm text-red-500 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
 
           <button
             type="submit"
