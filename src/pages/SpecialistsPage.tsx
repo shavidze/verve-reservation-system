@@ -498,7 +498,7 @@ export function SpecialistsPage() {
                         <label
                           key={sv.id}
                           className={cn(
-                            'flex items-start gap-2.5 p-2.5 rounded-lg border cursor-pointer transition-colors',
+                            'relative flex items-start gap-2.5 p-2.5 rounded-lg border cursor-pointer transition-colors',
                             form.serviceIds.includes(sv.id)
                               ? 'border-primary-400 bg-primary-50'
                               : 'border-cream-200 hover:border-primary-200',

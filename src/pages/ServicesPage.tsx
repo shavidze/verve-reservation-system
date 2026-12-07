@@ -420,7 +420,7 @@ export function ServicesPage() {
                   <label
                     key={sp.id}
                     className={cn(
-                      'flex items-center gap-2.5 p-2.5 rounded-lg border cursor-pointer transition-colors',
+                      'relative flex items-center gap-2.5 p-2.5 rounded-lg border cursor-pointer transition-colors',
                       form.specialistIds.includes(sp.id)
                         ? 'border-primary-400 bg-primary-50'
                         : 'border-cream-200 hover:border-primary-200',

@@ -328,7 +328,7 @@ export function ProductsPage() {
                     <label
                       key={svc.id}
                       className={cn(
-                        'flex items-center gap-2.5 p-2.5 rounded-lg border cursor-pointer transition-colors',
+                        'relative flex items-center gap-2.5 p-2.5 rounded-lg border cursor-pointer transition-colors',
                         form.serviceIds.includes(svc.id)
                           ? 'border-primary-400 bg-primary-50'
                           : 'border-cream-200 hover:border-primary-200',
