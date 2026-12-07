@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://javshani-api-u36xp7t52waic.azurewebsites.net/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

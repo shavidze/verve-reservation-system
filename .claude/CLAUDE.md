@@ -1,193 +1,105 @@
-# Verve Reservation - Claude Instructions
+# Javshani frontend
 
-## Project Overview
+Admin SPA for **Javshani**, a multi-tenant booking platform for several kinds of business
+(aesthetics centres, dental clinics, ...). Staff use it to book clients, manage the calendar,
+services, specialists, payments and reports. Forked from the single-tenant "Verve" app, so some
+names (`verve` package name, `ka.app.name`, `rdp-verve` CSS class) still say Verve.
 
-**პროექტი:** Javshani — ჯავშნის პლატფორმა რამდენიმე ბიზნესისთვის (ესთეტიკა, სტომატოლოგია...)
-**Multi-tenant:** ორგანიზაცია დგინდება `VITE_TENANT`-ით ან ქვედომენით (`src/lib/tenant.ts`), ბექენდს ეგზავნება `X-Tenant` header.
-`TenantProvider` იტვირთავს `/api/tenant`-ს: `useTenant().hasModule()`, `term()` ტერმინოლოგიისთვის, `RequireModule` გვერდებისთვის.
-**Type:** Vite + React + React Router + Tailwind CSS v4 + TypeScript (SPA)
-**Backend:** .NET 10 (ASP.NET Core) — separate repo (`tline-reservation-backend`)
-**Purpose:** ადმინისტრატორის ინსტრუმენტი კლიენტების ჩასაწერად
+- Backend: separate repo `shavidze/verve-reservation-system-api` (.NET 10, EF Core, SQL Server).
+- The product UI is **Georgian**. Code, comments, commits and everything in `.claude/` are English.
 
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| Build | Vite 6 |
-| UI | React 19 |
-| Routing | React Router 7 |
-| Styling | Tailwind CSS v4 (`@theme` directive) |
-| Language | TypeScript (strict mode) |
-| Backend | .NET 10 ASP.NET Core (separate project) |
-| Auth | HttpOnly cookie (`auth-token`), JWT |
-| Icons | Lucide React |
-| Font | Noto Sans Georgian |
-
----
-
-## Project Structure
-
-```
-tline-reservation/
-├── index.html                    # Vite entry point
-├── vite.config.ts                # Vite config (react plugin, ~ alias)
-├── tsconfig.json
-├── biome.json
-├── postcss.config.mjs
-├── package.json
-├── .env.development              # VITE_API_URL= (empty — Vite proxy forwards /api → backend)
-└── src/
-    ├── main.tsx                  # ReactDOM.createRoot entry
-    ├── App.tsx                   # BrowserRouter + AuthProvider + Routes
-    ├── index.css                 # Tailwind + @theme design tokens
-    ├── pages/
-    │   ├── HomePage.tsx          # Calendar view (index route)
-    │   ├── LoginPage.tsx
-    │   ├── AppointmentsPage.tsx
-    │   ├── NewAppointmentPage.tsx
-    │   ├── AppointmentDetailPage.tsx
-    │   ├── ClientsPage.tsx
-    │   ├── ClientDetailPage.tsx
-    │   ├── ServicesPage.tsx
-    │   ├── ProductsPage.tsx
-    │   ├── ReportsPage.tsx
-    │   └── SettingsPage.tsx
-    ├── components/
-    │   ├── auth/AuthProvider.tsx  # Auth context, login/logout
-    │   ├── layout/
-    │   │   ├── ProtectedLayout.tsx  # Auth guard + layout shell
-    │   │   ├── Sidebar.tsx
-    │   │   ├── Header.tsx
-    │   │   └── MobileNav.tsx
-    │   ├── calendar/CalendarView.tsx
-    │   ├── specialists/SpecialistPicker.tsx
-    │   └── ui/                   # Button, Input, Modal, Select, TimePicker, etc.
-    ├── lib/
-    │   ├── api-client.ts         # HTTP client (fetchBackend, Backend DTOs)
-    │   ├── api.ts                # API service layer (api.appointments.*, etc.)
-    │   ├── auth.ts               # parseJwt, AuthUser type
-    │   ├── types.ts              # Frontend types
-    │   ├── utils.ts              # cn() helper
-    │   ├── hooks/
-    │   │   ├── useDebounce.ts
-    │   │   ├── useOnlineStatus.ts
-    │   │   └── useSettings.ts
-    │   └── utils/
-    │       ├── date.ts           # UTC+4 / Asia/Tbilisi
-    │       ├── phone.ts          # Georgian phone format
-    │       └── constants.ts
-    └── i18n/ka.ts                # Georgian translations
-```
-
----
-
-## API Architecture
-
-**Vite dev proxy** — `/api/*` requests proxied to backend via `vite.config.ts`:
-- `src/lib/api-client.ts` — low-level HTTP client with `credentials: 'include'`
-- `src/lib/api.ts` — high-level API service with data enrichment
-- Dev: Vite proxy `/api` → `http://localhost:5114` (backend port)
-- Prod: configure reverse proxy (nginx, etc.)
-- Auth: HttpOnly cookie (`auth-token`) set by backend on login
-
-```typescript
-import { api } from '~/lib/api';
-
-// Usage
-const appointments = await api.appointments.list({ startDate, endDate });
-const client = await api.clients.getById(id);
-await api.auth.login(username, password);
-```
-
----
-
-## Quick Commands
+## Commands
 
 ```bash
-# Dev
-npm run dev          # Vite dev server on :5173
-
-# Build
-npm run build        # tsc + vite build → dist/
-
-# Type check
-npx tsc --noEmit
-
-# Lint
-npx biome check src/
-
-# Format
-npx biome format --write src/
+npm install
+VITE_TENANT=sense npm run dev   # http://localhost:5173, /api proxied to http://localhost:5114
+npm run build                   # tsc -b && vite build -> dist/
+npm run lint                    # biome check src/
+npx biome check --write src/    # lint + format + organize imports
+npx tsc --noEmit                # type-check only
 ```
 
----
+There is no test runner. Verify with lint + type-check (`/check`), then in the browser.
 
-## Path Alias
+## Stack
 
-```
-~/  →  ./src/
-```
+Vite 6, React 19, React Router 7 (`react-router-dom`), TypeScript strict, Tailwind CSS v4
+(`@theme` tokens in `src/index.css`), Biome, lucide-react icons, react-hot-toast,
+react-day-picker + date-fns, vite-plugin-pwa (service worker + web push). Font: Noto Sans Georgian.
 
-```typescript
-import { api } from '~/lib/api';
-import { Button } from '~/components/ui/Button';
-import type { Appointment } from '~/lib/types';
-```
+## Architecture
 
----
+- `src/App.tsx`: `BrowserRouter > TenantProvider > AuthProvider > Routes`. All authenticated pages
+  are children of `ProtectedLayout` (sidebar, header, mobile nav, `<Outlet />`). Public routes:
+  `/login`, `/review/:token`.
+- `src/pages/*Page.tsx`: one component per route, named export. Index route = `AppointmentsPage`.
+- `src/components/{ui,layout,calendar,payments,analytics,specialists,tenant,auth,pwa}/`.
+- `src/lib/api-client.ts`: `fetchBackend` / `fetchBackendPaged`, `BackendError`, backend DTO types.
+  Adds `credentials: 'include'` and the `X-Tenant` header and unwraps `{ success, data, message, errors }`.
+- `src/lib/api.ts`: the `api.*` service layer (normalises statuses, enriches DTOs). Pages call this.
+- `src/lib/types.ts` frontend types, `src/lib/utils.ts` `cn()`, `src/lib/utils/date.ts` Tbilisi
+  date helpers, `src/lib/hooks/`, `src/i18n/ka.ts` all Georgian UI strings.
 
-## Color System (Aesthetic Center Theme)
+### Multi-tenancy
 
-| Token | გამოყენება |
-|-------|------------|
-| `cream-*` (50-200) | ფონები - თბილი, ელეგანტური |
-| `primary-*` (50-950) | #8b6f5c - მთავარი ფერი |
-| `accent-*` (50-950) | აქცენტი (rose/gold) |
-| `status-scheduled` | ლურჯი - დაგეგმილი |
-| `status-completed` | მწვანე - შესრულებული |
-| `status-cancelled` | ნაცრისფერი - გაუქმებული |
-| `status-noshow` | წითელი - არ გამოცხადდა |
-| `danger` | წითელი - შეცდომები |
-| `success` | მწვანე - წარმატება |
+- Tenant slug: `VITE_TENANT` (local dev) or the first subdomain (`sense.javshani.ge` -> `sense`);
+  see `src/lib/tenant.ts`. Every request sends it as `X-Tenant` (via `fetchBackend`).
+- `TenantProvider` (`src/components/tenant/TenantProvider.tsx`) loads `/api/tenant` before the app
+  renders: name, enabled modules, terminology, branding.
+- `useTenant()` gives `tenant`, `hasModule(MODULES.x)` and `term(key, fallback)`.
+  Wrap optional pages in `<RequireModule module={MODULES.x}>` and give their nav items
+  `module: MODULES.x` (Sidebar/MobileNav filter with `hasModule`). Use `term('clients', ka.nav.clients)` wherever a label differs by industry
+  (client/patient, specialist/doctor, service/procedure).
+- Module keys in `MODULES` must match the backend's `ModuleKeys`. Use the `add-module` skill.
 
----
+### Auth
 
-## Primitives
+JWT in an HttpOnly `auth-token` cookie set by the backend; the token is only valid for the tenant
+that issued it. Roles: `SUPERADMIN` (everything) and `ADMIN` (day-to-day work). `useAuth()` in
+`src/components/auth/AuthProvider.tsx` exposes `user` and `isSuperAdmin`.
 
-| Primitive | აღწერა |
-|-----------|--------|
-| `TAILWIND_FIRST.md` | Tailwind-only styling |
-| `TYPESCRIPT_STRICT.md` | No any, interface vs type |
-| `BIOME_LINTING.md` | 2 spaces, single quotes, semicolons |
-| `COMPONENT_PATTERNS.md` | Named exports, Props |
-| `DESIGN_TOKENS.md` | Colors, typography, spacing |
-| `IMPORT_CONVENTIONS.md` | Path alias, import ordering |
-| `GIT_RULES.md` | Git workflow |
-| `GEORGIAN_UI.md` | ქართული ინტერფეისის სტანდარტი |
-| `DATE_TIME.md` | Asia/Tbilisi, date formatting |
+### Dev and deploy
 
-## Agents
+- `.env.development` leaves `VITE_API_URL` empty so requests stay relative and Vite proxies `/api`.
+- Production is a static build on Vercel (`vercel.json` SPA rewrite). The `/api` rewrite to the new
+  API host is not configured yet (see `README.md`).
 
-| Agent | აღწერა |
-|-------|--------|
-| `code-reviewer.md` | Code review |
-| `design-auditor.md` | Design consistency checker |
+## Conventions
 
-## Skills
+Detailed rules live in `.claude/rules/` and load automatically for matching files:
+`typescript.md`, `components.md`, `styling.md`, `georgian-ui.md`, `date-time.md`, `api.md`,
+`git.md`, `plans.md`.
 
-| Skill | ტიპი | აღწერა |
-|-------|------|--------|
-| `/check` | user-only | Biome lint + TypeScript type-check ერთად |
-| `/new-component` | user + auto | ახალი კომპონენტის scaffold |
+Short version:
+- Named exports only; `interface XProps`; no `any`, no `@ts-ignore`.
+- Tailwind classes with design tokens (`cream-*`, `primary-*`, `accent-*`); no inline styles,
+  CSS modules or hex values in class names.
+- User-facing text in Georgian, from `~/i18n/ka.ts`; dates via `~/lib/utils/date` (Asia/Tbilisi).
+- Data access only through `api.*` from `~/lib/api`, never raw `fetch`.
+- `~/` alias for `src/`; let Biome order imports.
 
-## Key Patterns
+## Workflow
 
-- **SPA**: Static build, no SSR — deploy as static files
-- **Auth**: JWT in HttpOnly cookie (`auth-token`), 2 roles: SUPERADMIN + ADMIN
-- **API calls**: `credentials: 'include'` — browser sends cookie automatically
-- **Vite proxy**: Dev mode — `/api` → `localhost:5114`, no CORS issues
-- **Appointment flow**: Phone → Specialist → Services (multi) → DateTime → Confirm
-- **Specialists**: 3 fixed (მანიკურის სპეციალისტი, კოსმეტოლოგი, ეპილაციის სპეციალისტი)
-- **Timezone**: ყველა დრო Asia/Tbilisi (UTC+4)
+- Before committing: run `/check` (Biome + tsc). Fix every error.
+- After changes touching 3+ files: run the `code-reviewer` agent.
+- Approved plans go to `docs/plans/` (see `.claude/rules/plans.md`).
+- Changing an API contract? The backend repo must change in step; keep DTO types in
+  `src/lib/api-client.ts` aligned with the backend DTOs.
+
+## Skills and agents
+
+| Name | Kind | Use for |
+|------|------|---------|
+| `/check` | skill (user) | Biome + TypeScript check |
+| `/new-page` | skill | New route/page |
+| `/new-component` | skill | New UI or feature component |
+| `/add-module` | skill | New tenant-toggleable module (frontend side) |
+| `code-reviewer` | agent | Review changed code against these conventions |
+| `design-auditor` | agent | Visual consistency of UI code |
+| `qa-engineer` | agent | Test a finished feature, with safe test-data cleanup |
+| `ui-ux-designer` | agent | Flow and layout proposal before building |
+| `architect` | agent | Cross-cutting or cross-repo design decisions |
+| `frontend-developer` | agent | Delegated implementation of a well-defined UI task |
+| `docs-explorer` | agent | Look up current library docs |
+
+`docs/design/` holds the design system notes (tokens, layout, components).

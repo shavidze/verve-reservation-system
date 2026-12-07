@@ -1,17 +1,17 @@
 ---
 name: check
-description: Biome lint + TypeScript type-check ერთად
+description: Run Biome lint/format checks and the TypeScript type-check on the frontend and summarise the results. Use before committing.
 disable-model-invocation: true
-allowed-tools: Bash
+argument-hint: "[files...]"
+allowed-tools: Bash(npx biome check *), Bash(npx tsc --noEmit*)
 ---
 
-გაუშვი Biome linting და TypeScript type-checking ერთად.
+Run both checks and report the results.
 
-## ნაბიჯები
+1. `npx biome check $ARGUMENTS` (with no arguments: `npx biome check src/`).
+2. `npx tsc --noEmit` (always whole project; types are cross-file).
+3. Group findings by category: lint, format, import order, type errors. Give file:line for each.
+4. End with a one-line summary: files checked, errors, warnings.
 
-1. გაუშვი `npx biome check src/`
-2. გაუშვი `npx tsc --noEmit`
-3. თუ შეცდომებია - დააჯგუფე კატეგორიებად (lint, format, type errors)
-4. მოკლედ აჩვენე შედეგი: რამდენი ფაილი შემოწმდა, რამდენი error/warning
-
-თუ $ARGUMENTS მითითებულია, მხოლოდ ის ფაილები შეამოწმე.
+Formatting and import-order issues can be fixed with `npx biome check --write <files>`; offer that
+rather than fixing type errors silently.
