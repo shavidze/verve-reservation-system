@@ -1,9 +1,11 @@
-import { ArrowLeft, Calendar, CalendarPlus, Pencil, Phone, User } from 'lucide-react';
+import { ArrowLeft, Calendar, CalendarPlus, Pencil, Phone, Trash2, User } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '~/components/auth/AuthProvider';
 import { StatusBadge } from '~/components/ui/Badge';
 import { Button } from '~/components/ui/Button';
+import { ConfirmDialog } from '~/components/ui/ConfirmDialog';
 import { Input } from '~/components/ui/Input';
 import { Modal } from '~/components/ui/Modal';
 import { Textarea } from '~/components/ui/Textarea';
@@ -39,6 +41,9 @@ export function ClientDetailPage() {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ firstName: '', lastName: '', phone: '', notes: '' });
   const [submitting, setSubmitting] = useState(false);
+  const { isSuperAdmin } = useAuth();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const loadClient = useCallback(() => {
     if (!id) return;
@@ -78,6 +83,20 @@ export function ClientDetailPage() {
       toast.error(err instanceof Error ? err.message : ka.common.error);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!id) return;
+    setDeleting(true);
+    try {
+      await api.clients.delete(id);
+      toast.success(ka.client.deleted);
+      navigate('/clients', { replace: true });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : ka.common.error);
+      setDeleting(false);
+      setConfirmDelete(false);
     }
   };
 
@@ -133,6 +152,18 @@ export function ClientDetailPage() {
             >
               <Pencil size={18} />
             </button>
+            {isSuperAdmin && (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                disabled={client.appointments.length > 0}
+                className="p-2 rounded-lg hover:bg-cream-100 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                title={client.appointments.length > 0 ? ka.client.deleteBlocked : ka.client.delete}
+                aria-label={ka.client.delete}
+              >
+                <Trash2 size={18} />
+              </button>
+            )}
           </div>
         </div>
         {client.notes && (
@@ -215,6 +246,16 @@ export function ClientDetailPage() {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        isOpen={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        onConfirm={handleDelete}
+        title={`${ka.client.deleteConfirm} ${`${client.firstName} ${client.lastName || ''}`.trim()}?`}
+        description={ka.confirmDialog.deleteWarning}
+        variant="danger"
+        isLoading={deleting}
+      />
     </div>
   );
 }
