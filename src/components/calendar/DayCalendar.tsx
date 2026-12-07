@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { ka } from '~/i18n/ka';
 import { useSettings } from '~/lib/hooks/useSettings';
+import { localize } from '~/lib/terminology';
 import type { Specialist } from '~/lib/types';
 import { formatTimeGe, toInputDateValue } from '~/lib/utils/date';
 import { serviceLabel } from '~/lib/utils/serviceLabel';
@@ -125,7 +126,14 @@ function layoutColumn(items: CalendarAppointment[], startHour: number): Position
   return positioned;
 }
 
-export function DayCalendar({ appointments, specialists, date, onEventClick, onEventHover, onEventHoverLeave }: DayCalendarProps) {
+export function DayCalendar({
+  appointments,
+  specialists,
+  date,
+  onEventClick,
+  onEventHover,
+  onEventHoverLeave,
+}: DayCalendarProps) {
   const settings = useSettings();
   const startHour = settings.workStartHour;
   const endHour = settings.workEndHour;
@@ -166,7 +174,7 @@ export function DayCalendar({ appointments, specialists, date, onEventClick, onE
   if (orderedSpecialists.length === 0) {
     return (
       <div className="bg-white rounded-xl border border-cream-200 p-8 text-center text-gray-400">
-        აქტიური სპეციალისტი არ არის
+        {localize('აქტიური სპეციალისტი არ არის')}
       </div>
     );
   }

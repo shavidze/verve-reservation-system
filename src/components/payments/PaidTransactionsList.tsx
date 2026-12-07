@@ -65,9 +65,7 @@ export function PaidTransactionsList({
   const totalCommissionGross = round2(
     items.reduce((sum, i) => sum + (i.specialistShareGross ?? 0), 0),
   );
-  const totalCommissionNet = round2(
-    items.reduce((sum, i) => sum + (i.specialistShareNet ?? 0), 0),
-  );
+  const totalCommissionNet = round2(items.reduce((sum, i) => sum + (i.specialistShareNet ?? 0), 0));
 
   if (loading) {
     return <div className="p-8 text-center text-gray-400">{ka.common.loading}</div>;
@@ -79,7 +77,7 @@ export function PaidTransactionsList({
         <SummaryCard
           label={ka.report.total}
           value={`${round2(totalRevenue)} ${ka.common.gel}`}
-          sub={`${items.length} ${ka.analytics.appointmentCount.toLowerCase()}`}
+          sub={`${items.length} ჯავშანი`}
           accent
         />
         <SummaryCard label="ჯამური საკომისიო" value={`${totalCommissionGross} ${ka.common.gel}`} />
@@ -108,17 +106,17 @@ export function PaidTransactionsList({
                 {item.specialistName &&
                   item.specialistShareGross != null &&
                   item.specialistShareGross > 0 && (
-                  <p className="text-xs text-gray-500 mt-1">
-                    სპეც. საკომისიო: {round2(item.specialistShareGross)} {ka.common.gel}
-                    {item.specialistShareNet != null &&
-                      item.specialistShareNet !== item.specialistShareGross && (
-                        <span className="text-gray-400">
-                          {' '}
-                          (ფასდაკლებით: {round2(item.specialistShareNet)} {ka.common.gel})
-                        </span>
-                      )}
-                  </p>
-                )}
+                    <p className="text-xs text-gray-500 mt-1">
+                      სპეც. საკომისიო: {round2(item.specialistShareGross)} {ka.common.gel}
+                      {item.specialistShareNet != null &&
+                        item.specialistShareNet !== item.specialistShareGross && (
+                          <span className="text-gray-400">
+                            {' '}
+                            (ფასდაკლებით: {round2(item.specialistShareNet)} {ka.common.gel})
+                          </span>
+                        )}
+                    </p>
+                  )}
               </div>
               <div className="flex items-center gap-2 ml-3">
                 {item.paymentMethod.toUpperCase() === 'CASH' ? (

@@ -9,6 +9,7 @@ import { Input } from '~/components/ui/Input';
 import { Modal } from '~/components/ui/Modal';
 import { ka } from '~/i18n/ka';
 import { api } from '~/lib/api';
+import { localize } from '~/lib/terminology';
 import type { Service, Specialist } from '~/lib/types';
 import { cn } from '~/lib/utils';
 
@@ -37,7 +38,9 @@ export function SpecialistsPage() {
   const [deleteTarget, setDeleteTarget] = useState<Specialist | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [serviceSearch, setServiceSearch] = useState('');
-  const [serviceGenderFilter, setServiceGenderFilter] = useState<'all' | 'unisex' | 'female' | 'male'>('all');
+  const [serviceGenderFilter, setServiceGenderFilter] = useState<
+    'all' | 'unisex' | 'female' | 'male'
+  >('all');
   const [showOnlySelectedServices, setShowOnlySelectedServices] = useState(false);
 
   const loadSpecialists = useCallback(() => {
@@ -105,16 +108,17 @@ export function SpecialistsPage() {
       const detail = await api.specialists.get(sourceId);
       const ids = detail.services.map((s) => s.id);
       if (ids.length === 0) {
-        toast.error('ამ სპეციალისტს სერვისები არ აქვს');
+        toast.error(localize('ამ სპეციალისტს სერვისები არ აქვს'));
         return;
       }
       setForm((prev) => ({
         ...prev,
-        serviceIds:
-          mode === 'replace' ? ids : Array.from(new Set([...prev.serviceIds, ...ids])),
+        serviceIds: mode === 'replace' ? ids : Array.from(new Set([...prev.serviceIds, ...ids])),
       }));
       toast.success(
-        `${detail.name}-ისგან ${ids.length} სერვისი ${mode === 'replace' ? 'გადმოტანილია' : 'დამატებულია'}`,
+        localize(
+          `${detail.name}-ისგან ${ids.length} სერვისი ${mode === 'replace' ? 'გადმოტანილია' : 'დამატებულია'}`,
+        ),
       );
     } catch (err) {
       const message = err instanceof Error ? err.message : '';
@@ -135,10 +139,6 @@ export function SpecialistsPage() {
     }
     if (!form.phone.trim()) {
       toast.error('ტელეფონი სავალდებულოა');
-      return;
-    }
-    if (form.workingDates.length === 0) {
-      toast.error('მინიმუმ ერთი სამუშაო თარიღი უნდა აირჩიოთ');
       return;
     }
 
@@ -171,7 +171,7 @@ export function SpecialistsPage() {
         });
       }
 
-      toast.success(editing ? 'სპეციალისტი განახლდა' : 'სპეციალისტი შეიქმნა');
+      toast.success(editing ? localize('სპეციალისტი განახლდა') : localize('სპეციალისტი შეიქმნა'));
       setShowModal(false);
       loadSpecialists();
     } catch (err) {
@@ -187,7 +187,7 @@ export function SpecialistsPage() {
     setDeleting(true);
     try {
       await api.specialists.delete(deleteTarget.id);
-      toast.success('სპეციალისტი წაიშალა');
+      toast.success(localize('სპეციალისტი წაიშალა'));
       setDeleteTarget(null);
       setShowModal(false);
       loadSpecialists();
@@ -342,8 +342,9 @@ export function SpecialistsPage() {
           />
 
           <div>
-            <p className="text-sm font-medium text-gray-700 mb-2">
-              სამუშაო თარიღები<span className="text-red-500"> *</span>
+            <p className="text-sm font-medium text-gray-700 mb-2">სამუშაო თარიღები</p>
+            <p className="text-xs text-gray-400 mb-2">
+              თუ არცერთ თარიღს არ მონიშნავთ, ჯავშანი ნებისმიერ დღეს შეიძლება.
             </p>
             <WorkingDatesPicker
               value={form.workingDates}
@@ -368,7 +369,7 @@ export function SpecialistsPage() {
               return (
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-medium text-gray-700">სერვისები</p>
+                    <p className="text-sm font-medium text-gray-700">{localize('სერვისები')}</p>
                     {form.serviceIds.length > 0 && (
                       <span className="text-[11px] text-gray-500">
                         არჩეული: {form.serviceIds.length}
@@ -378,9 +379,7 @@ export function SpecialistsPage() {
 
                   {otherSpecialists.length > 0 && (
                     <div className="mb-2 p-2.5 rounded-lg bg-cream-50 border border-cream-200">
-                      <p className="text-[11px] text-gray-500 mb-1.5">
-                        სხვისგან გადმოტანა:
-                      </p>
+                      <p className="text-[11px] text-gray-500 mb-1.5">სხვისგან გადმოტანა:</p>
                       <div className="flex items-center gap-1.5">
                         <select
                           value=""
@@ -393,7 +392,7 @@ export function SpecialistsPage() {
                           }}
                           className="flex-1 px-2 py-1.5 text-xs rounded-md border border-cream-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary-300"
                         >
-                          <option value="">აირჩიე სპეციალისტი…</option>
+                          <option value="">{localize('აირჩიე სპეციალისტი…')}</option>
                           {form.serviceIds.length > 0 ? (
                             <>
                               <optgroup label="ჩანაცვლება">
@@ -433,7 +432,7 @@ export function SpecialistsPage() {
                         type="text"
                         value={serviceSearch}
                         onChange={(e) => setServiceSearch(e.target.value)}
-                        placeholder="სერვისის ძებნა"
+                        placeholder={localize('სერვისის ძებნა')}
                         className="w-full pl-8 pr-8 py-1.5 text-sm rounded-lg border border-cream-200 focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-300"
                       />
                       {serviceSearch && (
@@ -491,7 +490,7 @@ export function SpecialistsPage() {
                   <div className="space-y-2 max-h-48 overflow-y-auto">
                     {filteredServices.length === 0 ? (
                       <p className="text-xs text-gray-400 text-center py-3">
-                        სერვისი ვერ მოიძებნა
+                        {localize('სერვისი ვერ მოიძებნა')}
                       </p>
                     ) : (
                       filteredServices.map((sv) => (

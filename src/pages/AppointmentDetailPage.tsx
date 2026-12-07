@@ -23,14 +23,15 @@ import { WeekStrip } from '~/components/calendar/WeekStrip';
 import { StatusBadge } from '~/components/ui/Badge';
 import { Button } from '~/components/ui/Button';
 import { ConfirmDialog } from '~/components/ui/ConfirmDialog';
-import { DiscountPicker } from '~/components/ui/DiscountPicker';
 import type { DiscountPickerValue } from '~/components/ui/DiscountPicker';
+import { DiscountPicker } from '~/components/ui/DiscountPicker';
 import { Modal } from '~/components/ui/Modal';
 import { TimeInput } from '~/components/ui/TimeInput';
 import type { BusySlot } from '~/components/ui/TimePicker';
 import { ka } from '~/i18n/ka';
 import { api } from '~/lib/api';
 import { useSettings } from '~/lib/hooks/useSettings';
+import { localize } from '~/lib/terminology';
 import type {
   AppointmentHistoryGroup,
   AppointmentProductItem,
@@ -145,6 +146,7 @@ export function AppointmentDetailPage() {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentDiscount, setPaymentDiscount] = useState<DiscountPickerValue>({ mode: 'none' });
   const [paymentMethod, setPaymentMethod] = useState<'Cash' | 'Card' | null>(null);
+  const [paymentAmount, setPaymentAmount] = useState('');
   const [showEditModal, setShowEditModal] = useState(false);
   const [editDate, setEditDate] = useState('');
   const [editTime, setEditTime] = useState('');
@@ -262,6 +264,7 @@ export function AppointmentDetailPage() {
       setPaymentDiscount({ mode: 'none' });
     }
     setPaymentMethod(null);
+    setPaymentAmount('');
     setShowPaymentModal(true);
   };
 
@@ -272,7 +275,10 @@ export function AppointmentDetailPage() {
       // Step 1: Sync discount if changed
       const hadDiscount = !!appointment.discount;
       const wantsNone = paymentDiscount.mode === 'none';
-      const wantsManual = paymentDiscount.mode === 'manual' && paymentDiscount.manual && paymentDiscount.manual.value > 0;
+      const wantsManual =
+        paymentDiscount.mode === 'manual' &&
+        paymentDiscount.manual &&
+        paymentDiscount.manual.value > 0;
       const wantsCode = paymentDiscount.mode === 'code' && paymentDiscount.codeResult;
 
       if (hadDiscount && wantsNone) {
@@ -287,7 +293,8 @@ export function AppointmentDetailPage() {
       }
 
       // Step 2: Mark paid (backend re-computes amount with current discount)
-      await api.payments.markPaid(Number(id), paymentMethod);
+      const amount = paymentAmount.trim() === '' ? undefined : Number(paymentAmount);
+      await api.payments.markPaid(Number(id), paymentMethod, amount);
 
       const updated = await api.appointments.getById(id);
       setAppointment(updated as AppointmentFull);
@@ -438,7 +445,7 @@ export function AppointmentDetailPage() {
   const handleEditSave = async () => {
     if (!id || !editDate || !editTime) return;
     if (editServiceIds.length === 0) {
-      toast.error('აირჩიეთ მინიმუმ ერთი სერვისი');
+      toast.error(localize('აირჩიეთ მინიმუმ ერთი სერვისი'));
       return;
     }
     setEditLoading(true);
@@ -518,11 +525,7 @@ export function AppointmentDetailPage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={goBack}
-            className="p-2 rounded-lg hover:bg-cream-200"
-          >
+          <button type="button" onClick={goBack} className="p-2 rounded-lg hover:bg-cream-200">
             <ArrowLeft size={20} />
           </button>
           <h1 className="text-2xl font-bold text-gray-900">{ka.appointment.details}</h1>
@@ -673,10 +676,7 @@ export function AppointmentDetailPage() {
         </div>
 
         {/* Discount Info + Manage */}
-        <DiscountSection
-          appointment={appointment}
-          onChanged={() => fetchAppointment()}
-        />
+        <DiscountSection appointment={appointment} onChanged={() => fetchAppointment()} />
 
         {/* Payment Info */}
         {appointment.paymentMethod && (
@@ -714,8 +714,8 @@ export function AppointmentDetailPage() {
                 className="mt-2 text-xs text-primary-600 hover:text-primary-800 transition-colors"
               >
                 {appointment.paymentMethod === 'CASH' || appointment.paymentMethod === 'Cash'
-                  ? `${ka.payment.card}-ზე შეცვლა`
-                  : `${ka.payment.cash}-ზე შეცვლა`}
+                  ? 'ბარათზე შეცვლა'
+                  : 'ნაღდზე შეცვლა'}
               </button>
             )}
           </div>
@@ -802,11 +802,7 @@ export function AppointmentDetailPage() {
         {/* Mark as paid (only for completed + unpaid) */}
         {appointment.status === 'COMPLETED' && !appointment.paymentMethod && (
           <div className="pt-4 border-t border-cream-200">
-            <Button
-              onClick={openPaymentModal}
-              isLoading={paymentLoading}
-              className="w-full"
-            >
+            <Button onClick={openPaymentModal} isLoading={paymentLoading} className="w-full">
               <CreditCard size={16} />
               {ka.payment.markPaid}
             </Button>
@@ -935,7 +931,9 @@ export function AppointmentDetailPage() {
             </div>
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {filteredServices.length === 0 ? (
-                <p className="text-xs text-gray-400 text-center py-4">სერვისი ვერ მოიძებნა</p>
+                <p className="text-xs text-gray-400 text-center py-4">
+                  {localize('სერვისი ვერ მოიძებნა')}
+                </p>
               ) : null}
               {filteredServices.map((svc) => (
                 <label
@@ -1108,9 +1106,10 @@ export function AppointmentDetailPage() {
             if (dp.mode === 'code' && dp.codeResult) {
               discAmount = dp.codeResult.discountAmount;
             } else if (dp.mode === 'manual' && dp.manual && dp.manual.value > 0) {
-              discAmount = dp.manual.type === 'Percentage'
-                ? Math.round((totalPrice * dp.manual.value) / 100 * 100) / 100
-                : Math.min(dp.manual.value, totalPrice);
+              discAmount =
+                dp.manual.type === 'Percentage'
+                  ? Math.round(((totalPrice * dp.manual.value) / 100) * 100) / 100
+                  : Math.min(dp.manual.value, totalPrice);
             }
             const finalPrice = Math.max(0, totalPrice - discAmount);
 
@@ -1135,6 +1134,24 @@ export function AppointmentDetailPage() {
                       {finalPrice} {ka.common.gel}
                     </span>
                   </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="payment-amount" className="text-xs font-medium text-gray-700">
+                    {ka.payment.paidAmount}
+                  </label>
+                  <input
+                    id="payment-amount"
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    step="0.01"
+                    value={paymentAmount}
+                    placeholder={String(finalPrice)}
+                    onChange={(e) => setPaymentAmount(e.target.value)}
+                    className="w-full rounded-lg border border-cream-300 px-3 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-primary-300"
+                  />
+                  <p className="text-xs text-gray-400">{ka.payment.paidAmountHint}</p>
                 </div>
 
                 {/* Payment method selector */}
@@ -1181,7 +1198,11 @@ export function AppointmentDetailPage() {
                   <Button
                     onClick={submitPaymentModal}
                     isLoading={paymentLoading}
-                    disabled={!paymentMethod}
+                    disabled={
+                      !paymentMethod ||
+                      (paymentAmount.trim() !== '' &&
+                        (Number.isNaN(Number(paymentAmount)) || Number(paymentAmount) < 0))
+                    }
                     className="flex-1"
                   >
                     {ka.common.save}
@@ -1293,7 +1314,8 @@ function DiscountSection({
         <div className="flex items-center justify-between">
           <p className="text-xs text-gray-400 flex items-center gap-1">
             <Tag size={12} />
-            {ka.discount.discount} ({d.source === 'Manual' ? ka.discount.sourceManual : ka.discount.sourceCode})
+            {ka.discount.discount} (
+            {d.source === 'Manual' ? ka.discount.sourceManual : ka.discount.sourceCode})
           </p>
           <button
             type="button"

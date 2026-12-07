@@ -10,6 +10,7 @@ import { SegmentedControl } from '~/components/ui/SegmentedControl';
 import { Textarea } from '~/components/ui/Textarea';
 import { ka } from '~/i18n/ka';
 import { api } from '~/lib/api';
+import { localize } from '~/lib/terminology';
 import type { Gender, Service, Specialist } from '~/lib/types';
 import { cn } from '~/lib/utils';
 
@@ -128,7 +129,7 @@ export function ServicesPage() {
     e.preventDefault();
 
     if (form.specialistIds.length === 0) {
-      toast.error('სპეციალისტი სავალდებულოა');
+      toast.error(localize('სპეციალისტი სავალდებულოა'));
       return;
     }
 
@@ -155,7 +156,7 @@ export function ServicesPage() {
         });
       }
 
-      toast.success(editing ? 'სერვისი განახლდა' : 'სერვისი შეიქმნა');
+      toast.success(editing ? localize('სერვისი განახლდა') : localize('სერვისი შეიქმნა'));
       setShowModal(false);
       loadServices();
     } catch (err) {
@@ -179,7 +180,7 @@ export function ServicesPage() {
     setDeleting(true);
     try {
       await api.services.delete(deleteTarget.id);
-      toast.success('სერვისი წაიშალა');
+      toast.success(localize('სერვისი წაიშალა'));
       setDeleteTarget(null);
       setShowModal(false);
       loadServices();
@@ -222,7 +223,7 @@ export function ServicesPage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="სერვისის ძებნა"
+              placeholder={localize('სერვისის ძებნა')}
               className="w-56 pl-9 pr-8 py-2 rounded-lg border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-300"
             />
             {query && (
@@ -263,7 +264,7 @@ export function ServicesPage() {
 
       {!loading && filteredServices.length === 0 && (
         <div className="bg-white rounded-xl border border-cream-200 p-8 text-center text-gray-400">
-          {query ? 'სერვისი ვერ მოიძებნა' : ka.common.noData}
+          {query ? localize('სერვისი ვერ მოიძებნა') : ka.common.noData}
         </div>
       )}
 
@@ -444,7 +445,9 @@ export function ServicesPage() {
                 ))}
               </div>
               {form.specialistIds.length === 0 && (
-                <p className="text-xs text-red-500 mt-1.5">სპეციალისტი სავალდებულოა</p>
+                <p className="text-xs text-red-500 mt-1.5">
+                  {localize('სპეციალისტი სავალდებულოა')}
+                </p>
               )}
             </div>
           )}
