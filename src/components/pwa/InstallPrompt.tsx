@@ -1,5 +1,6 @@
 import { Download, Share, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTenant } from '~/components/tenant/TenantProvider';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -32,8 +33,8 @@ function isInStandaloneMode(): boolean {
 }
 
 export function InstallPrompt() {
-  const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
+  const { tenant } = useTenant();
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
   const [showIosGuide, setShowIosGuide] = useState(false);
 
@@ -84,19 +85,14 @@ export function InstallPrompt() {
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-primary-900">
-            დააინსტალირე Verve
-          </p>
+          <p className="text-sm font-semibold text-primary-900">დააინსტალირე {tenant.name}</p>
           {showIosGuide ? (
             <p className="text-xs text-gray-500 mt-0.5">
-              Safari-ში დააჭირე{' '}
-              <Share size={12} className="inline text-primary-500 -mt-0.5" />
-              {' '}და აირჩიე &ldquo;Add to Home Screen&rdquo;
+              Safari-ში დააჭირე <Share size={12} className="inline text-primary-500 -mt-0.5" /> და
+              აირჩიე &ldquo;Add to Home Screen&rdquo;
             </p>
           ) : (
-            <p className="text-xs text-gray-500 mt-0.5">
-              სწრაფი წვდომა პირდაპირ ეკრანიდან
-            </p>
+            <p className="text-xs text-gray-500 mt-0.5">სწრაფი წვდომა პირდაპირ ეკრანიდან</p>
           )}
         </div>
         {!showIosGuide && (
