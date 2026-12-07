@@ -1,28 +1,18 @@
 ---
 name: new-component
-description: ახალი React კომპონენტის შექმნა პროექტის პატერნებით. გამოიყენე როცა ახალი UI ან feature კომპონენტი იქმნება.
-argument-hint: [ComponentName - აღწერა]
-allowed-tools: Read, Write, Bash, Glob
+description: Scaffold a new React component (generic UI primitive or feature component) that follows the project's component, styling, TypeScript and Georgian UI conventions. Use when creating a new component.
+argument-hint: "<ComponentName> - <what it does>"
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(npx biome check *)
 ---
 
-შექმენი ახალი კომპონენტი პროექტის პატერნების მიხედვით.
+Create the component described in: $ARGUMENTS
+(e.g. `TimeSlotPicker - pick a free time slot`).
 
-## არგუმენტი
-
-$ARGUMENTS - კომპონენტის სახელი და აღწერა (მაგ: "TimeSlotPicker - დროის სლოტების არჩევა")
-
-## წესები
-
-წაიკითხე და დაიცავი ეს primitives:
-- @primitives/COMPONENT_PATTERNS.md
-- @primitives/TAILWIND_FIRST.md
-- @primitives/DESIGN_TOKENS.md
-- @primitives/TYPESCRIPT_STRICT.md
-- @primitives/IMPORT_CONVENTIONS.md
-
-## პროცესი
-
-1. დაადგინე კომპონენტის ტიპი: UI (`src/components/ui/`) თუ feature (`src/components/[feature]/`)
-2. შექმენი ფაილი @template.md ტემპლეიტით
-3. გაუშვი `npx biome check --fix` შექმნილ ფაილზე
-4. აჩვენე checklist - რა დაკმაყოფილდა
+1. Search `src/components/` for something similar to extend or reuse first.
+2. Decide the location: a generic primitive goes in `src/components/ui/<Name>.tsx`, a domain
+   component in `src/components/<feature>/<Name>.tsx`.
+3. Write it from [template.md](template.md), following `.claude/rules/components.md`,
+   `styling.md`, `typescript.md` and `georgian-ui.md`.
+4. Add any new Georgian strings to `src/i18n/ka.ts`. Use `term()` for industry-specific nouns.
+5. Run `npx biome check --write <new file>` and then `npx biome check <new file>`.
+6. Report the file path and tick the checklist from the template.
