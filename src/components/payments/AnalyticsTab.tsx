@@ -1,6 +1,7 @@
 import { BarChart3, Clock, Syringe, Users } from 'lucide-react';
 import { useState } from 'react';
 import { ka } from '~/i18n/ka';
+import { localize } from '~/lib/terminology';
 import { cn } from '~/lib/utils';
 import { PassiveClientsSection } from './PassiveClientsSection';
 import { PopularProceduresSection } from './PopularProceduresSection';
@@ -41,7 +42,7 @@ export function AnalyticsTab({ startDate, endDate, specialistId }: AnalyticsTabP
             )}
           >
             <t.icon size={14} />
-            {t.label}
+            {localize(t.label)}
           </button>
         ))}
       </div>

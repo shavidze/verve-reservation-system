@@ -412,7 +412,7 @@ export function NewAppointmentPage() {
                 i === currentStepIndex ? 'text-primary-700 font-medium' : 'text-gray-400',
               )}
             >
-              {s.label}
+              {localize(s.label)}
             </span>
             {i < steps.length - 1 && <div className="w-4 sm:w-6 h-px bg-cream-300" />}
           </div>
