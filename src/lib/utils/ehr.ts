@@ -1,4 +1,5 @@
-import type { VisitRecordDetailDto } from '~/lib/api-client';
+import { ka } from '~/i18n/ka';
+import { BackendError, type VisitRecordDetailDto } from '~/lib/api-client';
 import { formatDateTimeGe } from '~/lib/utils/date';
 
 export const EHR_PORTAL_URL = 'https://ehr.moh.gov.ge/';
@@ -33,4 +34,10 @@ export function visitRecordToText(record: VisitRecordDetailDto): string {
     ...record.procedures.map((p) => `პროცედურა: ${p.ncspCode ?? ''} ${p.name}`),
     ...(record.notes ? [`შენიშვნა: ${record.notes}`] : []),
   ].join('\n');
+}
+
+/** All field errors of a failed request, not only the first one. */
+export function errorText(err: unknown): string {
+  if (err instanceof BackendError && err.errors) return Object.values(err.errors).join('. ');
+  return err instanceof Error ? err.message : ka.common.error;
 }

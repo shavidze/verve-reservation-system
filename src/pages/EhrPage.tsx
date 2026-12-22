@@ -1,6 +1,7 @@
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useAuth } from '~/components/auth/AuthProvider';
 import { DeadlineBadge } from '~/components/ehr/DeadlineBadge';
 import { ServiceCodesEditor } from '~/components/ehr/ServiceCodesEditor';
 import { VisitRecordModal } from '~/components/ehr/VisitRecordModal';
@@ -23,6 +24,7 @@ import { EHR_PORTAL_URL } from '~/lib/utils/ehr';
 type Tab = 'visits' | 'codes';
 
 export function EhrPage() {
+  const { isSuperAdmin } = useAuth();
   const [tab, setTab] = useState<Tab>('visits');
   const [state, setState] = useState<VisitRecordState>('Pending');
   const [page, setPage] = useState(1);
@@ -32,6 +34,7 @@ export function EhrPage() {
   const [summary, setSummary] = useState<VisitRecordSummaryDto | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
   const [version, setVersion] = useState(0);
+  const [failed, setFailed] = useState(false);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: version forces a reload after a change
   useEffect(() => {
@@ -46,11 +49,13 @@ export function EhrPage() {
           setPage(page - 1);
           return;
         }
+        setFailed(false);
         setResult(list);
         setSummary(counts);
       })
       .catch((err) => {
         if (!active) return;
+        setFailed(true);
         toast.error(err instanceof Error ? err.message : ka.common.error);
       });
     return () => {
@@ -87,16 +92,18 @@ export function EhrPage() {
         </a>
       </div>
 
-      <SegmentedControl
-        name="ehr-tab"
-        ariaLabel={ka.ehr.title}
-        value={tab}
-        onChange={setTab}
-        options={[
-          { value: 'visits', label: ka.ehr.tabVisits },
-          { value: 'codes', label: ka.ehr.tabCodes },
-        ]}
-      />
+      {isSuperAdmin && (
+        <SegmentedControl
+          name="ehr-tab"
+          ariaLabel={ka.ehr.title}
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'visits', label: ka.ehr.tabVisits },
+            { value: 'codes', label: ka.ehr.tabCodes },
+          ]}
+        />
+      )}
 
       {tab === 'codes' ? (
         <ServiceCodesEditor />
@@ -136,7 +143,11 @@ export function EhrPage() {
             </div>
           </div>
 
-          {!result ? (
+          {!result && failed ? (
+            <Button variant="outline" onClick={reload}>
+              {ka.ehr.retry}
+            </Button>
+          ) : !result ? (
             <div className="space-y-2">
               <div className="h-20 rounded-xl bg-cream-100 animate-pulse" />
               <div className="h-20 rounded-xl bg-cream-100 animate-pulse" />
