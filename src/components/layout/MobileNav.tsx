@@ -2,6 +2,7 @@ import {
   BarChart3,
   ClipboardList,
   CreditCard,
+  FileHeart,
   LineChart,
   LogOut,
   type LucideIcon,
@@ -37,6 +38,7 @@ export function MobileNav() {
     { href: '/', label: ka.nav.appointments, icon: ClipboardList },
     { href: '/clients', label: term('clients', ka.nav.clients), icon: Users },
     { href: '/epilation-reminders', label: 'ზარები', icon: PhoneCall, module: MODULES.recall },
+    { href: '/ehr', label: ka.nav.ehr, icon: FileHeart, module: MODULES.medicalRecord },
     ...(isSuperAdmin
       ? [
           { href: '/payments', label: ka.nav.payments, icon: CreditCard },
@@ -49,8 +51,8 @@ export function MobileNav() {
 
   return (
     <>
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-cream-200 z-50">
-        <div className="flex justify-around py-2">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-cream-200 z-50 overflow-x-auto">
+        <div className="flex min-w-max justify-around py-2">
           {navItems.map((item) => {
             const isActive =
               item.href === '/'

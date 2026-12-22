@@ -1,0 +1,36 @@
+import type { VisitRecordDetailDto } from '~/lib/api-client';
+import { formatDateTimeGe } from '~/lib/utils/date';
+
+export const EHR_PORTAL_URL = 'https://ehr.moh.gov.ge/';
+
+/** "1990-05-04" -> "04.05.1990" */
+export function toBirthDateInput(iso: string | null): string {
+  return iso ? iso.split('-').reverse().join('.') : '';
+}
+
+/** "04.05.1990" -> "1990-05-04", or null when it is not a real calendar date. */
+export function fromBirthDateInput(value: string): string | null {
+  const match = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(value.trim());
+  if (!match) return null;
+  const [day, month, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/** Plain text of a visit record, for pasting into the ministry portal. */
+export function visitRecordToText(record: VisitRecordDetailDto): string {
+  return [
+    `პაციენტი: ${record.clientName}`,
+    `პირადი ნომერი: ${record.patient.personalNumber ?? ''}`,
+    `დაბადების თარიღი: ${toBirthDateInput(record.patient.birthDate)}`,
+    `ვიზიტი: ${formatDateTimeGe(record.visitStart)}`,
+    `ექიმი: ${record.specialistName ?? ''}`,
+    `ძირითადი დიაგნოზი: ${record.primaryDiagnosis ?? ''}`,
+    ...(record.secondaryDiagnoses.length > 0
+      ? [`თანმხლები დიაგნოზები: ${record.secondaryDiagnoses.join(', ')}`]
+      : []),
+    ...record.procedures.map((p) => `პროცედურა: ${p.ncspCode ?? ''} ${p.name}`),
+    ...(record.notes ? [`შენიშვნა: ${record.notes}`] : []),
+  ].join('\n');
+}

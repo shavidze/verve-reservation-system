@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '~/components/auth/AuthProvider';
+import { PatientIdentityForm } from '~/components/ehr/PatientIdentityForm';
+import { useTenant } from '~/components/tenant/TenantProvider';
 import { StatusBadge } from '~/components/ui/Badge';
 import { Button } from '~/components/ui/Button';
 import { ConfirmDialog } from '~/components/ui/ConfirmDialog';
@@ -11,6 +13,7 @@ import { Modal } from '~/components/ui/Modal';
 import { Textarea } from '~/components/ui/Textarea';
 import { ka } from '~/i18n/ka';
 import { api } from '~/lib/api';
+import { MODULES } from '~/lib/tenant';
 import { formatDateTimeGe } from '~/lib/utils/date';
 import { formatPhoneDisplay } from '~/lib/utils/phone';
 
@@ -42,6 +45,7 @@ export function ClientDetailPage() {
   const [form, setForm] = useState({ firstName: '', lastName: '', phone: '', notes: '' });
   const [submitting, setSubmitting] = useState(false);
   const { isSuperAdmin } = useAuth();
+  const { hasModule } = useTenant();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -170,6 +174,13 @@ export function ClientDetailPage() {
           <p className="mt-4 text-sm text-gray-600 p-3 bg-cream-50 rounded-lg">{client.notes}</p>
         )}
       </div>
+
+      {hasModule(MODULES.medicalRecord) && (
+        <div className="bg-white rounded-xl border border-cream-200 p-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-3">{ka.ehr.patient}</h3>
+          <PatientIdentityForm clientId={client.id} />
+        </div>
+      )}
 
       {/* Appointment History */}
       <div>
