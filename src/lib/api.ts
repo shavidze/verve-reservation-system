@@ -18,7 +18,15 @@ import {
   fetchBackendPaged,
   normalizeGender,
   normalizeStatus,
+  type PagedResult,
+  type PatientIdentityDto,
+  type SaveVisitRecordRequest,
+  type ServiceCodeDto,
   toPascalStatus,
+  type VisitRecordDetailDto,
+  type VisitRecordListItemDto,
+  type VisitRecordState,
+  type VisitRecordSummaryDto,
 } from './api-client';
 
 // --- Analytics types ---
@@ -985,6 +993,71 @@ export const api = {
     async markCalled(appointmentId: number) {
       return fetchBackend<boolean>(`/api/epilation-reminders/${appointmentId}/called`, {
         method: 'POST',
+      });
+    },
+  },
+
+  visitRecords: {
+    async list(filters: { state: VisitRecordState; page: number; search: string }) {
+      const params = new URLSearchParams({ state: filters.state, page: String(filters.page) });
+      if (filters.search) params.set('search', filters.search);
+      return fetchBackend<PagedResult<VisitRecordListItemDto>>(`/api/visit-records?${params}`);
+    },
+
+    async summary() {
+      return fetchBackend<VisitRecordSummaryDto>('/api/visit-records/summary');
+    },
+
+    async get(appointmentId: number) {
+      return fetchBackend<VisitRecordDetailDto>(`/api/visit-records/${appointmentId}`);
+    },
+
+    async save(appointmentId: number, data: SaveVisitRecordRequest) {
+      return fetchBackend<VisitRecordDetailDto>(`/api/visit-records/${appointmentId}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      });
+    },
+
+    async markSubmitted(appointmentId: number, externalNumber: string) {
+      return fetchBackend<VisitRecordDetailDto>(`/api/visit-records/${appointmentId}/submitted`, {
+        method: 'POST',
+        body: JSON.stringify({ externalNumber }),
+      });
+    },
+
+    async markExempt(appointmentId: number, reason: string) {
+      return fetchBackend<VisitRecordDetailDto>(`/api/visit-records/${appointmentId}/exempt`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      });
+    },
+
+    async reopen(appointmentId: number) {
+      return fetchBackend<VisitRecordDetailDto>(`/api/visit-records/${appointmentId}/reopen`, {
+        method: 'POST',
+      });
+    },
+
+    async getPatient(clientId: number) {
+      return fetchBackend<PatientIdentityDto>(`/api/visit-records/patients/${clientId}`);
+    },
+
+    async savePatient(clientId: number, data: PatientIdentityDto) {
+      return fetchBackend<PatientIdentityDto>(`/api/visit-records/patients/${clientId}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      });
+    },
+
+    async serviceCodes() {
+      return fetchBackend<ServiceCodeDto[]>('/api/visit-records/service-codes');
+    },
+
+    async saveServiceCode(serviceId: number, ncspCode: string) {
+      return fetchBackend<ServiceCodeDto>(`/api/visit-records/service-codes/${serviceId}`, {
+        method: 'PUT',
+        body: JSON.stringify({ ncspCode }),
       });
     },
   },

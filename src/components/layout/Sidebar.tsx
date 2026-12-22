@@ -2,6 +2,7 @@ import {
   BarChart3,
   ClipboardList,
   CreditCard,
+  FileHeart,
   LineChart,
   List,
   LogOut,
@@ -50,6 +51,7 @@ export function Sidebar() {
       icon: PhoneCall,
       module: MODULES.recall,
     },
+    { href: '/ehr', label: ka.ehr.title, icon: FileHeart, module: MODULES.medicalRecord },
     ...(isSuperAdmin
       ? [
           { href: '/specialists', label: term('specialists', ka.nav.specialists), icon: UserCog },

@@ -251,6 +251,84 @@ export function toPascalStatus(status: string): string {
 
 // --- HTTP client ---
 
+// --- Visit records (EHR) ---
+
+export type VisitRecordState = 'Pending' | 'Submitted' | 'Exempt';
+
+export type VisitRecordField =
+  | 'personalNumber'
+  | 'birthDate'
+  | 'specialist'
+  | 'primaryDiagnosis'
+  | 'procedures';
+
+export interface VisitProcedureDto {
+  name: string;
+  ncspCode: string | null;
+}
+
+export interface PatientIdentityDto {
+  personalNumber: string | null;
+  birthDate: string | null;
+  hasNoPersonalNumber: boolean;
+}
+
+export interface VisitRecordListItemDto {
+  appointmentId: number;
+  clientId: number;
+  clientName: string;
+  specialistName: string | null;
+  visitEnd: string;
+  procedures: string[];
+  primaryDiagnosis: string | null;
+  state: VisitRecordState;
+  deadline: string;
+  daysLeft: number;
+  submittedAt: string | null;
+  missing: VisitRecordField[];
+}
+
+export interface VisitRecordDetailDto {
+  appointmentId: number;
+  clientId: number;
+  clientName: string;
+  specialistName: string | null;
+  visitStart: string;
+  visitEnd: string;
+  patient: PatientIdentityDto;
+  primaryDiagnosis: string | null;
+  secondaryDiagnoses: string[];
+  notes: string | null;
+  procedures: VisitProcedureDto[];
+  state: VisitRecordState;
+  deadline: string;
+  daysLeft: number;
+  exemptReason: string | null;
+  externalNumber: string | null;
+  submittedAt: string | null;
+  updatedByName: string | null;
+  missing: VisitRecordField[];
+}
+
+export interface VisitRecordSummaryDto {
+  pending: number;
+  overdue: number;
+  dueSoon: number;
+}
+
+export interface SaveVisitRecordRequest {
+  primaryDiagnosis: string | null;
+  secondaryDiagnoses: string[];
+  notes: string | null;
+  procedures: VisitProcedureDto[];
+}
+
+export interface ServiceCodeDto {
+  serviceId: number;
+  name: string;
+  ncspCode: string | null;
+}
+
 export class BackendError extends Error {
   constructor(
     public statusCode: number,

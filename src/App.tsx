@@ -12,6 +12,7 @@ import { AppointmentsPage } from '~/pages/AppointmentsPage';
 import { ClientDetailPage } from '~/pages/ClientDetailPage';
 import { ClientsPage } from '~/pages/ClientsPage';
 import { DiscountsPage } from '~/pages/DiscountsPage';
+import { EhrPage } from '~/pages/EhrPage';
 import { EpilationRemindersPage } from '~/pages/EpilationRemindersPage';
 import { LoginPage } from '~/pages/LoginPage';
 import { NewAppointmentPage } from '~/pages/NewAppointmentPage';
@@ -46,6 +47,14 @@ export function App() {
                 element={
                   <RequireModule module={MODULES.recall}>
                     <EpilationRemindersPage />
+                  </RequireModule>
+                }
+              />
+              <Route
+                path="ehr"
+                element={
+                  <RequireModule module={MODULES.medicalRecord}>
+                    <EhrPage />
                   </RequireModule>
                 }
               />
