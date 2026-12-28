@@ -2,6 +2,7 @@ import { ChevronRight, ExternalLink } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '~/components/auth/AuthProvider';
+import { AccessLog } from '~/components/ehr/AccessLog';
 import { DeadlineBadge } from '~/components/ehr/DeadlineBadge';
 import { ServiceCodesEditor } from '~/components/ehr/ServiceCodesEditor';
 import { VisitRecordModal } from '~/components/ehr/VisitRecordModal';
@@ -21,7 +22,7 @@ import { cn } from '~/lib/utils';
 import { formatDateGe } from '~/lib/utils/date';
 import { EHR_PORTAL_URL } from '~/lib/utils/ehr';
 
-type Tab = 'visits' | 'codes';
+type Tab = 'visits' | 'codes' | 'log';
 
 export function EhrPage() {
   const { isSuperAdmin } = useAuth();
@@ -101,12 +102,15 @@ export function EhrPage() {
           options={[
             { value: 'visits', label: ka.ehr.tabVisits },
             { value: 'codes', label: ka.ehr.tabCodes },
+            { value: 'log', label: ka.ehr.tabLog },
           ]}
         />
       )}
 
       {tab === 'codes' ? (
         <ServiceCodesEditor />
+      ) : tab === 'log' ? (
+        <AccessLog />
       ) : (
         <>
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -173,7 +177,6 @@ export function EhrPage() {
                       <p className="text-sm text-gray-500">
                         {formatDateGe(visit.visitEnd)}
                         {visit.specialistName && ` · ${visit.specialistName}`}
-                        {visit.primaryDiagnosis && ` · ${visit.primaryDiagnosis}`}
                       </p>
                       <p className="truncate text-sm text-gray-500">
                         {visit.procedures.join(', ')}

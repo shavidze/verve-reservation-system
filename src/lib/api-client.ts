@@ -280,7 +280,6 @@ export interface VisitRecordListItemDto {
   specialistName: string | null;
   visitEnd: string;
   procedures: string[];
-  primaryDiagnosis: string | null;
   state: VisitRecordState;
   deadline: string;
   daysLeft: number;
@@ -321,6 +320,28 @@ export interface SaveVisitRecordRequest {
   secondaryDiagnoses: string[];
   notes: string | null;
   procedures: VisitProcedureDto[];
+}
+
+export type VisitRecordAction =
+  | 'Viewed'
+  | 'Saved'
+  | 'Submitted'
+  | 'Exempted'
+  | 'Reopened'
+  | 'PatientViewed'
+  | 'PatientSaved'
+  | 'Deleted'
+  | 'PatientDeleted';
+
+export interface VisitRecordAccessLogDto {
+  id: number;
+  createdAt: string;
+  action: VisitRecordAction;
+  userName: string;
+  appointmentId: number | null;
+  visitStart: string | null;
+  clientId: number | null;
+  clientName: string | null;
 }
 
 export interface ServiceCodeDto {

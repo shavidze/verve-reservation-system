@@ -23,6 +23,7 @@ import {
   type SaveVisitRecordRequest,
   type ServiceCodeDto,
   toPascalStatus,
+  type VisitRecordAccessLogDto,
   type VisitRecordDetailDto,
   type VisitRecordListItemDto,
   type VisitRecordState,
@@ -1048,6 +1049,16 @@ export const api = {
         method: 'PUT',
         body: JSON.stringify(data),
       });
+    },
+
+    async accessLog(filters: { page: number; changesOnly: boolean }) {
+      const params = new URLSearchParams({
+        page: String(filters.page),
+        changesOnly: String(filters.changesOnly),
+      });
+      return fetchBackend<PagedResult<VisitRecordAccessLogDto>>(
+        `/api/visit-records/access-log?${params}`,
+      );
     },
 
     async serviceCodes() {
