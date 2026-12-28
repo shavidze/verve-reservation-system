@@ -14,6 +14,8 @@ import {
   type BackendSmsQueueStatusDto,
   type BackendSpecialistDetailDto,
   type BackendSpecialistDto,
+  type EhrClassificationRow,
+  type EhrConnectionDto,
   fetchBackend,
   fetchBackendPaged,
   normalizeGender,
@@ -1070,6 +1072,27 @@ export const api = {
         method: 'PUT',
         body: JSON.stringify({ ncspCode }),
       });
+    },
+  },
+
+  ehrConnection: {
+    async get() {
+      return fetchBackend<EhrConnectionDto>('/api/ehr-connection');
+    },
+
+    async save(userName: string, password: string) {
+      return fetchBackend<EhrConnectionDto>('/api/ehr-connection', {
+        method: 'PUT',
+        body: JSON.stringify({ userName, password }),
+      });
+    },
+
+    async classificationList() {
+      return fetchBackend<EhrClassificationRow[]>('/api/ehr-connection/classifications');
+    },
+
+    async classification(classId: number) {
+      return fetchBackend<EhrClassificationRow[]>(`/api/ehr-connection/classifications/${classId}`);
     },
   },
 
