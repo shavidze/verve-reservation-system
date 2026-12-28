@@ -9,6 +9,18 @@ import { formatDateTimeGe } from '~/lib/utils/date';
 
 type Filter = 'all' | 'changes';
 
+/** Whose data the entry is about. Empty when a whole list was opened. */
+function entrySubject(entry: VisitRecordAccessLogDto): string {
+  if (entry.action === 'DoctorsViewed') return '';
+  if (entry.action === 'DoctorSaved') {
+    return (
+      entry.specialistName ??
+      ka.ehr.logDeletedDoctor.replace('{id}', String(entry.specialistId ?? ''))
+    );
+  }
+  return entry.clientName ?? ka.ehr.logDeletedClient.replace('{id}', String(entry.clientId ?? ''));
+}
+
 export function AccessLog() {
   const [filter, setFilter] = useState<Filter>('all');
   const [page, setPage] = useState(1);
@@ -78,8 +90,7 @@ export function AccessLog() {
                   {ka.ehr.logActions[entry.action]}
                 </p>
                 <p className="text-sm text-gray-500">
-                  {entry.clientName ??
-                    ka.ehr.logDeletedClient.replace('{id}', String(entry.clientId ?? ''))}
+                  {entrySubject(entry)}
                   {entry.visitStart &&
                     ` · ${ka.ehr.logVisit}: ${formatDateTimeGe(entry.visitStart)}`}
                 </p>

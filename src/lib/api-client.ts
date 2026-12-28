@@ -265,6 +265,7 @@ export type VisitRecordField =
 export interface VisitProcedureDto {
   name: string;
   ncspCode: string | null;
+  price: number | null;
 }
 
 export interface PatientIdentityDto {
@@ -331,7 +332,9 @@ export type VisitRecordAction =
   | 'PatientViewed'
   | 'PatientSaved'
   | 'Deleted'
-  | 'PatientDeleted';
+  | 'PatientDeleted'
+  | 'DoctorsViewed'
+  | 'DoctorSaved';
 
 export interface VisitRecordAccessLogDto {
   id: number;
@@ -342,6 +345,8 @@ export interface VisitRecordAccessLogDto {
   visitStart: string | null;
   clientId: number | null;
   clientName: string | null;
+  specialistId: number | null;
+  specialistName: string | null;
 }
 
 export interface EhrConnectionDto {
@@ -353,6 +358,19 @@ export interface EhrConnectionDto {
 
 /** One classifier row exactly as the EHR service names its fields. */
 export type EhrClassificationRow = Record<string, string>;
+
+export interface DoctorIdentityDto {
+  specialistId: number;
+  name: string;
+  isActive: boolean;
+  personalNumber: string | null;
+  birthDate: string | null;
+}
+
+export interface SaveDoctorIdentityRequest {
+  personalNumber: string | null;
+  birthDate: string | null;
+}
 
 export interface ServiceCodeDto {
   serviceId: number;

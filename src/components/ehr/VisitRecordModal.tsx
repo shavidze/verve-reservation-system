@@ -13,7 +13,7 @@ import type { VisitRecordDetailDto } from '~/lib/api-client';
 import { usePatientIdentity } from '~/lib/hooks/usePatientIdentity';
 import { cn } from '~/lib/utils';
 import { formatDateTimeGe } from '~/lib/utils/date';
-import { EHR_PORTAL_URL, errorText, visitRecordToText } from '~/lib/utils/ehr';
+import { EHR_PORTAL_URL, errorText, parsePrice, visitRecordToText } from '~/lib/utils/ehr';
 import { DENTAL_ICD10 } from '~/lib/utils/icd10';
 
 interface VisitRecordModalProps {
@@ -26,6 +26,7 @@ interface ProcedureRow {
   key: number;
   name: string;
   ncspCode: string;
+  price: string;
 }
 
 let nextRowKey = 0;
@@ -49,7 +50,12 @@ export function VisitRecordModal({ appointmentId, onClose, onChanged }: VisitRec
     setSecondary(data.secondaryDiagnoses.join(', '));
     setNotes(data.notes ?? '');
     setRows(
-      data.procedures.map((p) => ({ key: nextRowKey++, name: p.name, ncspCode: p.ncspCode ?? '' })),
+      data.procedures.map((p) => ({
+        key: nextRowKey++,
+        name: p.name,
+        ncspCode: p.ncspCode ?? '',
+        price: p.price?.toString() ?? '',
+      })),
     );
   }, []);
 
@@ -67,6 +73,13 @@ export function VisitRecordModal({ appointmentId, onClose, onChanged }: VisitRec
   }, [appointmentId, fill, onClose]);
 
   const saveDraft = async () => {
+    const procedures = rows
+      .filter((r) => r.name.trim() || r.ncspCode.trim() || r.price.trim())
+      .map((r) => ({
+        name: r.name.trim(),
+        ncspCode: r.ncspCode.trim() || null,
+        price: parsePrice(r.price),
+      }));
     await identity.save();
     return api.visitRecords.save(appointmentId, {
       primaryDiagnosis: primary.trim() || null,
@@ -75,9 +88,7 @@ export function VisitRecordModal({ appointmentId, onClose, onChanged }: VisitRec
         .map((c) => c.trim())
         .filter(Boolean),
       notes: notes.trim() || null,
-      procedures: rows
-        .filter((r) => r.name.trim() || r.ncspCode.trim())
-        .map((r) => ({ name: r.name.trim(), ncspCode: r.ncspCode.trim() || null })),
+      procedures,
     });
   };
 
@@ -229,8 +240,8 @@ export function VisitRecordModal({ appointmentId, onClose, onChanged }: VisitRec
               <div className="space-y-2">
                 <StepTitle number={3} title={ka.ehr.stepProcedures} />
                 {rows.map((row) => (
-                  <div key={row.key} className="flex items-center gap-2">
-                    <div className="min-w-0 flex-1">
+                  <div key={row.key} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+                    <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                       <Input
                         id={`ehr-proc-${row.key}`}
                         aria-label={ka.ehr.procedureName}
@@ -240,7 +251,7 @@ export function VisitRecordModal({ appointmentId, onClose, onChanged }: VisitRec
                         onChange={(e) => updateRow(row.key, { name: e.target.value })}
                       />
                     </div>
-                    <div className="w-28 shrink-0">
+                    <div className="min-w-0 flex-1 sm:w-28 sm:flex-none">
                       <Input
                         id={`ehr-code-${row.key}`}
                         aria-label={ka.ehr.ncspCode}
@@ -250,6 +261,18 @@ export function VisitRecordModal({ appointmentId, onClose, onChanged }: VisitRec
                         autoComplete="off"
                         className="uppercase"
                         onChange={(e) => updateRow(row.key, { ncspCode: e.target.value })}
+                      />
+                    </div>
+                    <div className="w-24 shrink-0">
+                      <Input
+                        id={`ehr-price-${row.key}`}
+                        aria-label={ka.ehr.price}
+                        placeholder={ka.ehr.price}
+                        value={row.price}
+                        inputMode="decimal"
+                        maxLength={10}
+                        autoComplete="off"
+                        onChange={(e) => updateRow(row.key, { price: e.target.value })}
                       />
                     </div>
                     <button
@@ -268,7 +291,10 @@ export function VisitRecordModal({ appointmentId, onClose, onChanged }: VisitRec
                     variant="ghost"
                     size="sm"
                     onClick={() =>
-                      setRows((prev) => [...prev, { key: nextRowKey++, name: '', ncspCode: '' }])
+                      setRows((prev) => [
+                        ...prev,
+                        { key: nextRowKey++, name: '', ncspCode: '', price: '' },
+                      ])
                     }
                   >
                     <Plus size={16} />
