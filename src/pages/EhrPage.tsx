@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '~/components/auth/AuthProvider';
 import { AccessLog } from '~/components/ehr/AccessLog';
 import { DeadlineBadge } from '~/components/ehr/DeadlineBadge';
+import { EhrConnection } from '~/components/ehr/EhrConnection';
 import { ServiceCodesEditor } from '~/components/ehr/ServiceCodesEditor';
 import { VisitRecordModal } from '~/components/ehr/VisitRecordModal';
 import { Button } from '~/components/ui/Button';
@@ -22,7 +23,7 @@ import { cn } from '~/lib/utils';
 import { formatDateGe } from '~/lib/utils/date';
 import { EHR_PORTAL_URL } from '~/lib/utils/ehr';
 
-type Tab = 'visits' | 'codes' | 'log';
+type Tab = 'visits' | 'codes' | 'log' | 'connection';
 
 export function EhrPage() {
   const { isSuperAdmin } = useAuth();
@@ -99,10 +100,12 @@ export function EhrPage() {
           ariaLabel={ka.ehr.title}
           value={tab}
           onChange={setTab}
+          className="max-w-full overflow-x-auto"
           options={[
             { value: 'visits', label: ka.ehr.tabVisits },
             { value: 'codes', label: ka.ehr.tabCodes },
             { value: 'log', label: ka.ehr.tabLog },
+            { value: 'connection', label: ka.ehr.tabConnection },
           ]}
         />
       )}
@@ -111,6 +114,8 @@ export function EhrPage() {
         <ServiceCodesEditor />
       ) : tab === 'log' ? (
         <AccessLog />
+      ) : tab === 'connection' ? (
+        <EhrConnection />
       ) : (
         <>
           <div className="grid grid-cols-3 gap-2 sm:gap-3">

@@ -344,6 +344,16 @@ export interface VisitRecordAccessLogDto {
   clientName: string | null;
 }
 
+export interface EhrConnectionDto {
+  userName: string | null;
+  hasPassword: boolean;
+  updatedAt: string | null;
+  updatedByName: string | null;
+}
+
+/** One classifier row exactly as the EHR service names its fields. */
+export type EhrClassificationRow = Record<string, string>;
+
 export interface ServiceCodeDto {
   serviceId: number;
   name: string;
