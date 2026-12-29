@@ -336,6 +336,11 @@ export const ka = {
     openPortal: 'პორტალის გახსნა',
     tabVisits: 'ვიზიტები',
     tabCodes: 'NCSP კოდები',
+    tabDoctors: 'ექიმები',
+    doctorsHint:
+      'ვიზიტის გადასაცემად EHR ექიმის პირად ნომერს და დაბადების თარიღს ითხოვს. ამ მონაცემებს მხოლოდ მთავარი ადმინისტრატორი ხედავს',
+    doctorsEmpty: 'ექიმი ჯერ არ არის დამატებული',
+    doctorInactive: 'გამორთული',
     tabLog: 'ჟურნალი',
     tabConnection: 'კავშირი',
     connectionHint:
@@ -355,6 +360,7 @@ export const ka = {
     logAll: 'ყველა',
     logChanges: 'ცვლილებები',
     logDeletedClient: 'წაშლილი პაციენტი #{id}',
+    logDeletedDoctor: 'წაშლილი ექიმი #{id}',
     logVisit: 'ვიზიტი',
     logEmpty: 'ჟურნალი ჯერ ცარიელია',
     logActions: {
@@ -367,6 +373,8 @@ export const ka = {
       PatientSaved: 'პაციენტის მონაცემების შენახვა',
       Deleted: 'ჩანაწერის წაშლა',
       PatientDeleted: 'პაციენტის წაშლა',
+      DoctorsViewed: 'ექიმების მონაცემების ნახვა',
+      DoctorSaved: 'ექიმის მონაცემების შენახვა',
     },
     pending: 'დარჩენილი',
     submitted: 'გადაცემული',
@@ -407,6 +415,8 @@ export const ka = {
     secondaryHint: 'რამდენიმე კოდი მძიმით გამოყავით',
     procedureName: 'პროცედურა',
     ncspCode: 'NCSP კოდი',
+    price: 'ფასი ₾',
+    priceInvalid: 'ფასი ჩაწერეთ რიცხვით, მაგალითად 120 ან 99.50',
     addProcedure: 'პროცედურის დამატება',
     removeProcedure: 'პროცედურის წაშლა',
     notes: 'შენიშვნა',

@@ -14,6 +14,7 @@ import {
   type BackendSmsQueueStatusDto,
   type BackendSpecialistDetailDto,
   type BackendSpecialistDto,
+  type DoctorIdentityDto,
   type EhrClassificationRow,
   type EhrConnectionDto,
   fetchBackend,
@@ -22,6 +23,7 @@ import {
   normalizeStatus,
   type PagedResult,
   type PatientIdentityDto,
+  type SaveDoctorIdentityRequest,
   type SaveVisitRecordRequest,
   type ServiceCodeDto,
   toPascalStatus,
@@ -1061,6 +1063,17 @@ export const api = {
       return fetchBackend<PagedResult<VisitRecordAccessLogDto>>(
         `/api/visit-records/access-log?${params}`,
       );
+    },
+
+    async doctors() {
+      return fetchBackend<DoctorIdentityDto[]>('/api/visit-records/doctors');
+    },
+
+    async saveDoctor(specialistId: number, data: SaveDoctorIdentityRequest) {
+      return fetchBackend<DoctorIdentityDto>(`/api/visit-records/doctors/${specialistId}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      });
     },
 
     async serviceCodes() {

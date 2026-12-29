@@ -19,6 +19,14 @@ export function fromBirthDateInput(value: string): string | null {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+/** "99,50" -> 99.5, empty -> null. Throws with a Georgian message when it is not an amount. */
+export function parsePrice(value: string): number | null {
+  const text = value.trim().replace(',', '.');
+  if (!text) return null;
+  if (!/^\d{1,7}(\.\d{1,2})?$/.test(text)) throw new Error(ka.ehr.priceInvalid);
+  return Number(text);
+}
+
 /** Plain text of a visit record, for pasting into the ministry portal. */
 export function visitRecordToText(record: VisitRecordDetailDto): string {
   return [
@@ -31,7 +39,10 @@ export function visitRecordToText(record: VisitRecordDetailDto): string {
     ...(record.secondaryDiagnoses.length > 0
       ? [`თანმხლები დიაგნოზები: ${record.secondaryDiagnoses.join(', ')}`]
       : []),
-    ...record.procedures.map((p) => `პროცედურა: ${p.ncspCode ?? ''} ${p.name}`),
+    ...record.procedures.map(
+      (p) =>
+        `პროცედურა: ${p.ncspCode ?? ''} ${p.name}${typeof p.price === 'number' ? `, ${p.price} ₾` : ''}`,
+    ),
     ...(record.notes ? [`შენიშვნა: ${record.notes}`] : []),
   ].join('\n');
 }

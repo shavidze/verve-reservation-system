@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '~/components/auth/AuthProvider';
 import { AccessLog } from '~/components/ehr/AccessLog';
 import { DeadlineBadge } from '~/components/ehr/DeadlineBadge';
+import { DoctorsEditor } from '~/components/ehr/DoctorsEditor';
 import { EhrConnection } from '~/components/ehr/EhrConnection';
 import { ServiceCodesEditor } from '~/components/ehr/ServiceCodesEditor';
 import { VisitRecordModal } from '~/components/ehr/VisitRecordModal';
@@ -23,7 +24,7 @@ import { cn } from '~/lib/utils';
 import { formatDateGe } from '~/lib/utils/date';
 import { EHR_PORTAL_URL } from '~/lib/utils/ehr';
 
-type Tab = 'visits' | 'codes' | 'log' | 'connection';
+type Tab = 'visits' | 'codes' | 'doctors' | 'log' | 'connection';
 
 export function EhrPage() {
   const { isSuperAdmin } = useAuth();
@@ -104,6 +105,7 @@ export function EhrPage() {
           options={[
             { value: 'visits', label: ka.ehr.tabVisits },
             { value: 'codes', label: ka.ehr.tabCodes },
+            { value: 'doctors', label: ka.ehr.tabDoctors },
             { value: 'log', label: ka.ehr.tabLog },
             { value: 'connection', label: ka.ehr.tabConnection },
           ]}
@@ -112,6 +114,8 @@ export function EhrPage() {
 
       {tab === 'codes' ? (
         <ServiceCodesEditor />
+      ) : tab === 'doctors' ? (
+        <DoctorsEditor />
       ) : tab === 'log' ? (
         <AccessLog />
       ) : tab === 'connection' ? (
